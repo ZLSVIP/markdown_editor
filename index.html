@@ -720,7 +720,8 @@
     </style>
 </head>
 <body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen p-6 transition-all duration-300">
-    <div class="max-w-7xl mx-auto">
+    <div id="toast-container" class="fixed top-4 right-4 z-50 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-1">
         <!-- 顶部区域 -->
         <div class="flex items-start justify-between mb-6 mt-2">
             <!-- 标题 -->
@@ -1240,6 +1241,7 @@
         const themeSelector = document.getElementById('theme-selector');
         const fontSelector = document.getElementById('font-selector');
         const copyRichTextBtn = document.getElementById('copy-rich-text');
+        const toastContainer = document.getElementById('toast-container');
         const exportMdBtn = document.getElementById('export-md');
         const exportHtmlBtn = document.getElementById('export-html');
         const exportPdfBtn = document.getElementById('export-pdf');
@@ -2036,7 +2038,7 @@ ${selectedText || '// 代码块'}
         copyRichTextBtn.addEventListener('click', async () => {
             try {
                 // 显示复制中状态
-                copyRichTextBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 mr-1 animate-spin"></i> 复制中...';
+                copyRichTextBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 mr-1 animate-spin"></i><span class="hidden sm:inline">复制</span>';
                 copyRichTextBtn.classList.remove('bg-green-600');
                 copyRichTextBtn.classList.add('bg-yellow-600');
                 
@@ -2482,28 +2484,28 @@ ${selectedText || '// 代码块'}
         
         // 处理复制成功
         function handleCopySuccess() {
-            copyRichTextBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> 复制成功';
+            copyRichTextBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 mr-1 animate-spin"></i><span class="hidden sm:inline">成功</span>';
             copyRichTextBtn.classList.remove('bg-green-600', 'bg-yellow-600');
             copyRichTextBtn.classList.add('bg-blue-600');
             
-            // 2秒后恢复原状态
+            // 1秒后恢复原状态
             setTimeout(() => {
-                copyRichTextBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span id="copy-rich-text">复制富文本</span>';
+                copyRichTextBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span id="copy-rich-text" class="hidden sm:inline">复制</span>';
                 copyRichTextBtn.classList.remove('bg-blue-600');
                 copyRichTextBtn.classList.add('bg-green-600');
                 lucide.createIcons();
-            }, 2000);
+            }, 500);
         }
         
         // 处理复制错误
         function handleCopyError() {
-            copyRichTextBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 mr-1"></i> 复制失败';
+            copyRichTextBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 mr-1"></i><span class="hidden sm:inline">失败</span>';
             copyRichTextBtn.classList.remove('bg-green-600', 'bg-yellow-600');
             copyRichTextBtn.classList.add('bg-red-600');
             
             // 2秒后恢复原状态
             setTimeout(() => {
-                copyRichTextBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span id="copy-rich-text">复制富文本</span>';
+                copyRichTextBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span id="copy-rich-text" class="hidden sm:inline">复制</span>';
                 copyRichTextBtn.classList.remove('bg-red-600');
                 copyRichTextBtn.classList.add('bg-green-600');
                 lucide.createIcons();
@@ -3265,8 +3267,8 @@ ${selectedText || '// 代码块'}
             
             // 显示成功状态
             copyRichTextBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> ' + message;
-            copyRichTextBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
-            copyRichTextBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            copyRichTextBtn.classList.remove('bg-green-600', 'hover:bg-green-600');
+            copyRichTextBtn.classList.add('bg-blue-600', 'hover:bg-blue-600');
             
             // 重新渲染图标
             lucide.createIcons();
@@ -3274,8 +3276,8 @@ ${selectedText || '// 代码块'}
             // 2秒后恢复原状态
             setTimeout(() => {
                 copyRichTextBtn.innerHTML = originalContent;
-                copyRichTextBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-                copyRichTextBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                copyRichTextBtn.classList.remove('bg-blue-600', 'hover:bg-blue-600');
+                copyRichTextBtn.classList.add('bg-green-600', 'hover:bg-green-600');
                 lucide.createIcons();
             }, 2000);
         }
@@ -3285,8 +3287,8 @@ ${selectedText || '// 代码块'}
             
             // 显示错误状态
             copyRichTextBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 mr-1"></i> ' + message;
-            copyRichTextBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
-            copyRichTextBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+            copyRichTextBtn.classList.remove('bg-green-600', 'hover:bg-green-600');
+            copyRichTextBtn.classList.add('bg-red-600', 'hover:bg-red-600');
             
             // 重新渲染图标
             lucide.createIcons();
@@ -3294,8 +3296,8 @@ ${selectedText || '// 代码块'}
             // 2秒后恢复原状态
             setTimeout(() => {
                 copyRichTextBtn.innerHTML = originalContent;
-                copyRichTextBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
-                copyRichTextBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                copyRichTextBtn.classList.remove('bg-red-600', 'hover:bg-red-600');
+                copyRichTextBtn.classList.add('bg-green-600', 'hover:bg-green-600');
                 lucide.createIcons();
             }, 2000);
         }
