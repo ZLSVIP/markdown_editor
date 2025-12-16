@@ -1,0 +1,3937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Live Preview - V17</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* 主题变量 */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --heading-color: #2d3748;
+            --h1-border: #e2e8f0;
+            --h2-border: #e2e8f0;
+            --link-color: #3182ce;
+            --link-hover: #2c5282;
+            --blockquote-border: #cbd5e0;
+            --blockquote-color: #718096;
+            --blockquote-bg: rgba(203, 213, 224, 0.1);
+            --code-bg: #f7fafc;
+            --code-text: #2d3748;
+            --pre-bg: #2d3748;
+            --pre-text: #e2e8f0;
+            --hr-color: #e2e8f0;
+            --table-header-bg: #f7fafc;
+            --table-header-text: #2d3748;
+            --table-border: #e2e8f0;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --preview-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* 暗黑模式 */
+        .dark-mode {
+            --bg-color: #1a202c;
+            --text-color: #e2e8f0;
+            --heading-color: #f7fafc;
+            --h1-border: #4a5568;
+            --h2-border: #4a5568;
+            --link-color: #63b3ed;
+            --link-hover: #4299e1;
+            --blockquote-border: #4a5568;
+            --blockquote-color: #a0aec0;
+            --blockquote-bg: rgba(74, 85, 104, 0.3);
+            --code-bg: #2d3748;
+            --code-text: #f7fafc;
+            --pre-bg: #1a202c;
+            --pre-text: #f7fafc;
+            --hr-color: #4a5568;
+            --table-header-bg: #2d3748;
+            --table-header-text: #f7fafc;
+            --table-border: #4a5568;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 主题样式 */
+        .theme-default {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --heading-color: #2d3748;
+            --h1-border: #e2e8f0;
+            --h2-border: #e2e8f0;
+            --link-color: #3182ce;
+            --link-hover: #2c5282;
+            --blockquote-border: #cbd5e0;
+            --blockquote-color: #718096;
+            --blockquote-bg: rgba(203, 213, 224, 0.1);
+            --code-bg: #f7fafc;
+            --code-text: #2d3748;
+            --pre-bg: #2d3748;
+            --pre-text: #e2e8f0;
+            --hr-color: #e2e8f0;
+            --table-header-bg: #f7fafc;
+            --table-header-text: #2d3748;
+            --table-border: #e2e8f0;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-dark {
+            --bg-color: #1a202c;
+            --text-color: #e2e8f0;
+            --heading-color: #f7fafc;
+            --h1-border: #4a5568;
+            --h2-border: #4a5568;
+            --link-color: #63b3ed;
+            --link-hover: #4299e1;
+            --blockquote-border: #4a5568;
+            --blockquote-color: #a0aec0;
+            --blockquote-bg: rgba(74, 85, 104, 0.3);
+            --code-bg: #2d3748;
+            --code-text: #f7fafc;
+            --pre-bg: #1a202c;
+            --pre-text: #f7fafc;
+            --hr-color: #4a5568;
+            --table-header-bg: #2d3748;
+            --table-header-text: #f7fafc;
+            --table-border: #4a5568;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-github {
+            --bg-color: #ffffff;
+            --text-color: #24292e;
+            --heading-color: #24292e;
+            --h1-border: #eaecef;
+            --h2-border: #eaecef;
+            --link-color: #0366d6;
+            --link-hover: #0256cc;
+            --blockquote-border: #dfe2e5;
+            --blockquote-color: #6a737d;
+            --blockquote-bg: rgba(223, 226, 229, 0.1);
+            --code-bg: #f6f8fa;
+            --code-text: #24292e;
+            --pre-bg: #f6f8fa;
+            --pre-text: #24292e;
+            --hr-color: #eaecef;
+            --table-header-bg: #f6f8fa;
+            --table-header-text: #24292e;
+            --table-border: #dfe2e5;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-solarized-light {
+            --bg-color: #fdf6e3;
+            --text-color: #657b83;
+            --heading-color: #586e75;
+            --h1-color: #268bd2;
+            --h2-color: #2aa198;
+            --h3-color: #859900;
+            --h1-bg: rgba(38, 139, 210, 0.1);
+            --h2-bg: rgba(42, 161, 152, 0.1);
+            --h3-bg: rgba(133, 153, 0, 0.1);
+            --h1-border: #268bd2;
+            --h2-border: #2aa198;
+            --h3-border: #859900;
+            --link-color: #268bd2;
+            --link-hover: #1a73e8;
+            --blockquote-border: #93a1a1;
+            --blockquote-color: #93a1a1;
+            --blockquote-bg: rgba(147, 161, 161, 0.1);
+            --code-bg: #eee8d5;
+            --code-text: #657b83;
+            --pre-bg: #eee8d5;
+            --pre-text: #657b83;
+            --hr-color: #eee8d5;
+            --table-header-bg: #eee8d5;
+            --table-header-text: #586e75;
+            --table-border: #93a1a1;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-nord {
+            --bg-color: #2e3440;
+            --text-color: #d8dee9;
+            --heading-color: #eceff4;
+            --h1-border: #4c566a;
+            --h2-border: #4c566a;
+            --link-color: #81a1c1;
+            --link-hover: #88c0d0;
+            --blockquote-border: #5e81ac;
+            --blockquote-color: #81a1c1;
+            --blockquote-bg: rgba(76, 86, 106, 0.3);
+            --code-bg: #3b4252;
+            --code-text: #e5e9f0;
+            --pre-bg: #3b4252;
+            --pre-text: #e5e9f0;
+            --hr-color: #4c566a;
+            --table-header-bg: #3b4252;
+            --table-header-text: #eceff4;
+            --table-border: #4c566a;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-ocean {
+            --bg-color: #0f172a;
+            --text-color: #e2e8f0;
+            --heading-color: #f8fafc;
+            --h1-color: #38bdf8;
+            --h2-color: #0ea5e9;
+            --h3-color: #7dd3fc;
+            --h1-bg: rgba(56, 189, 248, 0.1);
+            --h2-bg: rgba(14, 165, 233, 0.1);
+            --h3-bg: rgba(125, 211, 252, 0.1);
+            --h1-border: #38bdf8;
+            --h2-border: #0ea5e9;
+            --h3-border: #7dd3fc;
+            --link-color: #38bdf8;
+            --link-hover: #7dd3fc;
+            --blockquote-border: #0ea5e9;
+            --blockquote-color: #7dd3fc;
+            --blockquote-bg: rgba(56, 189, 248, 0.1);
+            --code-bg: #1e293b;
+            --code-text: #f1f5f9;
+            --pre-bg: #1e293b;
+            --pre-text: #f1f5f9;
+            --hr-color: #334155;
+            --table-header-bg: #1e293b;
+            --table-header-text: #f8fafc;
+            --table-border: #334155;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-forest {
+            --bg-color: #1b261b;
+            --text-color: #a7d1a7;
+            --heading-color: #c8e6c9;
+            --h1-border: #2e7d32;
+            --h2-border: #2e7d32;
+            --link-color: #66bb6a;
+            --link-hover: #81c784;
+            --blockquote-border: #4caf50;
+            --blockquote-color: #81c784;
+            --blockquote-bg: rgba(46, 125, 50, 0.2);
+            --code-bg: #2e3b2e;
+            --code-text: #e8f5e8;
+            --pre-bg: #2e3b2e;
+            --pre-text: #e8f5e8;
+            --hr-color: #2e7d32;
+            --table-header-bg: #2e3b2e;
+            --table-header-text: #c8e6c9;
+            --table-border: #2e7d32;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-sunset {
+            --bg-color: #fff8f0;
+            --text-color: #7c2d12;
+            --heading-color: #9a3412;
+            --h1-color: #ea580c;
+            --h2-color: #c2410c;
+            --h3-color: #fb923c;
+            --h1-bg: rgba(234, 88, 12, 0.1);
+            --h2-bg: rgba(194, 65, 12, 0.1);
+            --h3-bg: rgba(251, 146, 60, 0.1);
+            --h1-border: #ea580c;
+            --h2-border: #c2410c;
+            --h3-border: #fb923c;
+            --link-color: #ea580c;
+            --link-hover: #f97316;
+            --blockquote-border: #fb923c;
+            --blockquote-color: #c2410c;
+            --blockquote-bg: rgba(251, 146, 60, 0.1);
+            --code-bg: #ffedd5;
+            --code-text: #9a3412;
+            --pre-bg: #ffedd5;
+            --pre-text: #9a3412;
+            --hr-color: #fb923c;
+            --table-header-bg: #ffedd5;
+            --table-header-text: #9a3412;
+            --table-border: #fb923c;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(234, 88, 12, 0.1);
+        }
+
+        .theme-rose {
+            --bg-color: #fff1f2;
+            --text-color: #9f1239;
+            --heading-color: #be123c;
+            --h1-border: #f472b6;
+            --h2-border: #f472b6;
+            --link-color: #db2777;
+            --link-hover: #e11d48;
+            --blockquote-border: #f472b6;
+            --blockquote-color: #be123c;
+            --blockquote-bg: rgba(244, 114, 182, 0.1);
+            --code-bg: #fce7f3;
+            --code-text: #9f1239;
+            --pre-bg: #fce7f3;
+            --pre-text: #9f1239;
+            --hr-color: #f472b6;
+            --table-header-bg: #fce7f3;
+            --table-header-text: #be123c;
+            --table-border: #f472b6;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(219, 39, 119, 0.1);
+        }
+
+        .theme-purple {
+            --bg-color: #faf5ff;
+            --text-color: #6b21a8;
+            --heading-color: #7e22ce;
+            --h1-border: #c084fc;
+            --h2-border: #c084fc;
+            --link-color: #a855f7;
+            --link-hover: #c026d3;
+            --blockquote-border: #c084fc;
+            --blockquote-color: #7e22ce;
+            --blockquote-bg: rgba(192, 132, 252, 0.1);
+            --code-bg: #f3e8ff;
+            --code-text: #6b21a8;
+            --pre-bg: #f3e8ff;
+            --pre-text: #6b21a8;
+            --hr-color: #c084fc;
+            --table-header-bg: #f3e8ff;
+            --table-header-text: #7e22ce;
+            --table-border: #c084fc;
+            --checkbox-margin: 0.5rem;
+            --card-shadow: 0 4px 6px rgba(168, 85, 247, 0.1);
+        }
+
+        /* 字体样式定义 - 提高优先级 */
+        #preview-container.font-inter { font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif !important; }
+        #preview-container.font-sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif !important; }
+        #preview-container.font-serif { font-family: Georgia, 'Times New Roman', 'SimSun', serif !important; }
+        #preview-container.font-mono { font-family: 'SF Mono', Monaco, Inconsolata, 'Roboto Mono', 'Consolas', 'Courier New', monospace !important; }
+        #preview-container.font-noto { font-family: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif !important; }
+        #preview-container.font-pingfang { font-family: 'PingFang SC', sans-serif !important; }
+        #preview-container.font-hiragino { font-family: 'Hiragino Sans GB', sans-serif !important; }
+        #preview-container.font-microsoft { font-family: 'Microsoft YaHei', sans-serif !important; }
+
+        /* 预览容器样式 */
+        #preview-container {
+            font-family: var(--preview-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+            line-height: 1.7;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        /* 表格样式 - 美化标题行 */
+        #preview-container table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.95em;
+        }
+        
+        #preview-container th {
+            background-color: var(--table-header-bg);
+            color: var(--table-header-text);
+            font-weight: 600;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--table-border);
+        }
+        
+        #preview-container td {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--table-border);
+            background-color: var(--bg-color);
+        }
+        
+        #preview-container tr:nth-child(even) td {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        #preview-container tr:hover td {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+            padding: 2rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+            min-height: 600px;
+            overflow-y: auto;
+        }
+
+        /* 标题样式 */
+        #preview-container h1,
+        #preview-container h2,
+        #preview-container h3,
+        #preview-container h4,
+        #preview-container h5,
+        #preview-container h6 {
+            color: var(--heading-color);
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+        }
+
+        #preview-container h1 {
+            font-size: 2.25rem;
+            color: var(--h1-color, var(--heading-color));
+            background-color: var(--h1-bg, transparent);
+            border-bottom: 2px solid var(--h1-border);
+            margin-top: 1.5em;
+            margin-bottom: 1em;
+        }
+
+        #preview-container h2 {
+            font-size: 1.8rem;
+            color: var(--h2-color, var(--heading-color));
+            background-color: var(--h2-bg, transparent);
+            border-bottom: 1px solid var(--h2-border);
+            margin-top: 1.5em;
+            margin-bottom: 0.8em;
+        }
+
+        /* 主题特定标题样式 */
+        .theme-solarized-light #preview-container h1,
+        .theme-ocean #preview-container h1,
+        .theme-sunset #preview-container h1 {
+            padding: 0.5em 0.75em;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-solarized-light #preview-container h2,
+        .theme-ocean #preview-container h2,
+        .theme-sunset #preview-container h2 {
+            padding: 0.4em 0.6em;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        #preview-container h3 {
+            font-size: 1.5rem;
+            color: var(--h3-color, var(--heading-color));
+            background-color: var(--h3-bg, transparent);
+            border-bottom: 1px solid var(--h3-border);
+            padding: 0.3em 0.5em;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+            border-radius: 4px;
+        }
+
+        #preview-container h4 {
+            font-size: 1.25rem;
+        }
+
+        #preview-container h5 {
+            font-size: 1.125rem;
+        }
+
+        #preview-container h6 {
+            font-size: 1rem;
+        }
+
+        /* 段落样式 */
+        #preview-container p {
+            margin-bottom: 1.2em;
+        }
+
+        /* 链接样式 */
+        #preview-container a {
+            color: var(--link-color);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        #preview-container a:hover {
+            color: var(--link-hover);
+            text-decoration: underline;
+        }
+
+        /* 列表样式 */
+        #preview-container ul,
+        #preview-container ol {
+            padding-left: 2rem;
+            margin-bottom: 1.2em;
+        }
+
+        #preview-container li {
+            margin-bottom: 0.5em;
+        }
+
+        /* 引用样式 */
+        #preview-container blockquote {
+            border-left: 4px solid var(--blockquote-border);
+            padding: 1rem 1rem 1rem 2rem;
+            color: var(--blockquote-color);
+            font-style: italic;
+            margin: 1.5em 0;
+            background-color: var(--blockquote-bg);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* 代码样式 */
+        #preview-container code {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 0.2em 0.4em;
+            border-radius: 6px;
+            font-size: 0.875em;
+        }
+
+        #preview-container pre {
+            background-color: var(--pre-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 1.5em 0;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        #preview-container pre code {
+            background-color: transparent;
+            color: var(--pre-text);
+            padding: 0;
+        }
+
+        /* 图片样式 */
+        #preview-container img {
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 1.5em 0;
+            max-width: 100%;
+            height: auto;
+            transition: transform 0.2s ease;
+        }
+
+        #preview-container img:hover {
+            transform: scale(1.02);
+        }
+
+        /* 分隔线样式 */
+        #preview-container hr {
+            border: 0;
+            height: 1px;
+            background-color: var(--hr-color);
+            margin: 2em 0;
+        }
+
+        /* 表格样式 */
+        #preview-container table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5em 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #preview-container th,
+        #preview-container td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border: 1px solid var(--table-border);
+        }
+
+        #preview-container th {
+            background-color: var(--table-header-bg);
+            color: var(--table-header-text);
+            font-weight: 600;
+        }
+
+        #preview-container tr:hover {
+            background-color: var(--table-header-bg);
+        }
+
+        /* 任务列表样式 */
+        #preview-container input[type="checkbox"] {
+            margin-right: var(--checkbox-margin);
+            transform: scale(1.2);
+        }
+
+        /* 主题选择器样式 */
+        .themes-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-item {
+            width: 100px;
+            height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .theme-item:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-item.active {
+            border-color: #3b82f6;
+        }
+
+        /* 帮助模态框样式 */
+        #help-modal {
+            backdrop-filter: blur(5px);
+        }
+
+        #help-modal .modal-content {
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #help-modal .syntax-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #help-modal .syntax-section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 编辑器样式 */
+        #markdown-input {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            border: none;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 600px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .grid-cols-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            #preview-container {
+                padding: 1rem;
+            }
+            
+            .toolbar {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 工具栏按钮样式 */
+        .toolbar-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: none;
+            background-color: #f1f5f9;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toolbar-btn:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .toolbar-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #64748b;
+        }
+        
+        /* 渐变动画 */
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .animate-gradient-x {
+            background-size: 200% 200%;
+            animation: gradientFlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen p-6 transition-all duration-300">
+    <div class="max-w-7xl mx-auto">
+        <!-- 顶部区域 -->
+        <div class="flex items-start justify-between mb-6 mt-2">
+            <!-- 标题 -->
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-red-500 animate-gradient-x" id="main-title" style="text-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        Markdown Live Preview
+                    </h1>
+                    <span class="text-sm text-gray-500 font-medium">v1216</span>
+                </div>
+                <p class="text-sm text-gray-600 ml-1 mt-1">实时编写、预览和导出美观的Markdown文档</p>
+            </div>
+            
+            <!-- 语言切换器 -->
+            <div class="relative group">
+                <button class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 flex items-center gap-2 transition-all duration-300 hover:shadow-lg text-sm font-medium">
+                    <i class="fa fa-globe w-4 h-4"></i>
+                    <span id="current-language">中文</span>
+                    <i class="fa fa-chevron-down w-4 h-4"></i>
+                </button>
+                <div class="absolute right-0 mt-2 w-36 bg-white rounded-lg shadow-xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                    <div class="py-1">
+                        <button data-language="zh" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 flex items-center gap-2 language-option active transition-colors duration-200">
+                            <span>中文</span>
+                        </button>
+                        <button data-language="en" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 flex items-center gap-2 language-option transition-colors duration-200">
+                            <span>English</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要内容 -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+            <!-- 工具栏 -->
+            <div class="bg-gray-50 border-b border-gray-200 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <!-- 左侧工具栏按钮 -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button data-command="heading1" title="标题 1" class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-all duration-200 hover:shadow-md flex items-center gap-1">
+                            <i class="fa fa-header"></i>
+                            <span class="text-sm font-medium">H1</span>
+                        </button>
+                        <button data-command="heading2" title="标题 2" class="p-2 bg-green-100 hover:bg-green-200 text-green-700 rounded-lg transition-all duration-200 hover:shadow-md flex items-center gap-1">
+                            <i class="fa fa-header"></i>
+                            <span class="text-sm font-medium">H2</span>
+                        </button>
+                        <button data-command="heading3" title="标题 3" class="p-2 bg-yellow-100 hover:bg-yellow-200 text-yellow-700 rounded-lg transition-all duration-200 hover:shadow-md flex items-center gap-1">
+                            <i class="fa fa-header"></i>
+                            <span class="text-sm font-medium">H3</span>
+                        </button>
+                        
+                        <div class="h-6 w-px bg-gray-300 mx-1"></div>
+                        
+                        <button data-command="bold" title="加粗" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="bold" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="italic" title="斜体" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="italic" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="strikethrough" title="删除线" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="strikethrough" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="underline" title="下划线" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="underline" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="quote" title="引用" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="message-square" class="w-4 h-4"></i>
+                        </button>
+                        
+                        <div class="h-6 w-px bg-gray-300 mx-1"></div>
+                        
+                        <button data-command="ul" title="无序列表" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="list" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="ol" title="有序列表" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="list-ordered" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="task" title="任务列表" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="check-square" class="w-4 h-4"></i>
+                        </button>
+                        
+                        <div class="h-6 w-px bg-gray-300 mx-1"></div>
+                        
+                        <button data-command="code" title="代码" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="code" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="codeblock" title="代码块" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="file-code-2" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="link" title="链接" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="image" title="图片" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="image" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="table" title="表格" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="table" class="w-4 h-4"></i>
+                        </button>
+                        <button data-command="hr" title="分隔线" class="p-2 hover:bg-gray-200 text-gray-700 rounded-lg transition-all duration-200 hover:shadow-md">
+                            <i data-lucide="minus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- 右侧控制按钮 -->
+                    <div class="flex items-center gap-3">
+                        <input type="file" id="file-input" accept=".md" class="hidden">
+                        <label for="file-input" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 cursor-pointer flex items-center gap-2 transition-all duration-200 hover:shadow-md text-sm">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>导入MD</span>
+                        </label>
+                        
+                        <button id="clear-btn" class="bg-red-600 text-white px-3 py-1.5 rounded-lg hover:bg-red-700 flex items-center gap-2 transition-all duration-200 hover:shadow-md text-sm">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>清空</span>
+                        </button>
+                        
+                        <!-- 帮助按钮 -->
+                        <button id="help-btn" title="Markdown帮助" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg hover:bg-purple-700 flex items-center gap-2 transition-all duration-200 hover:shadow-md text-sm">
+                            <i data-lucide="help-circle" class="w-4 h-4"></i>
+                            <span>帮助</span>
+                        </button>
+                        
+                        <!-- 导出下拉菜单 -->
+                        <div class="relative group">
+                            <button class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 flex items-center gap-2 transition-all duration-200 hover:shadow-md text-sm">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>导出</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                <div class="py-1">
+                                    <button id="export-md" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+                                        <span>导出为MD</span>
+                                    </button>
+                                    <button id="export-html" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
+                                        <i data-lucide="file-code" class="w-4 h-4 text-green-600"></i>
+                                        <span>导出为HTML</span>
+                                    </button>
+                                    <button id="export-pdf" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
+                                        <i class="fa fa-file-pdf-o w-4 h-4 text-red-600"></i>
+                                        <span>导出为PDF</span>
+                                    </button>
+                                    <button id="export-jpg" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2">
+                                        <i data-lucide="file-image" class="w-4 h-4 text-purple-600"></i>
+                                        <span>导出为JPG</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 编辑器和预览区域 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 divide-x divide-gray-200">
+                <!-- 编辑器部分 -->
+                <div class="flex flex-col">
+                    <div class="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+                            <i data-lucide="edit-3" class="w-5 h-5 text-blue-600"></i>
+                            Markdown Editor
+                        </h2>
+                    </div>
+                    <div style="height: 600px; position: relative; overflow: hidden;">
+                        <textarea id="markdown-input" class="w-full h-full p-6 bg-white text-gray-900 border-none focus:ring-0 resize-none outline-none font-mono text-sm leading-relaxed overflow-y-auto" placeholder="在此输入或粘贴Markdown文本..." style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding-bottom: 25px;"></textarea>
+                        <div id="word-count" class="absolute bottom-1 right-2 text-xs text-gray-500 bg-white/80 backdrop-blur-sm px-2 py-0.5 rounded border border-gray-200">0 字符</div>
+                    </div>
+                </div>
+
+                <!-- 预览部分 -->
+                <div class="flex flex-col">
+                    <div class="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+                            <i data-lucide="eye" class="w-5 h-5 text-green-600"></i>
+                            <span id="live-preview-text">实时预览</span>
+                        </h2>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="palette" class="w-4 h-4 text-gray-600"></i>
+                                <select id="theme-selector" class="bg-white border border-gray-300 text-gray-700 py-1 px-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                    <option value="theme-minimal" selected>极简</option>
+                                    <option value="theme-default">默认</option>
+                                    <option value="theme-blue">蓝色系</option>
+                                    <option value="theme-green">绿色系</option>
+                                    <option value="theme-orange">橙色系</option>
+                                    <option value="theme-red">红色系</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="type" class="w-4 h-4 text-gray-600"></i>
+                                <select id="font-selector" class="bg-white border border-gray-300 text-gray-700 py-1 px-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                    <option value="font-inter">Inter</option>
+                                    <option value="font-sans">系统默认</option>
+                                    <option value="font-serif">衬线字体</option>
+                                    <option value="font-mono">等宽字体</option>
+                                    <option value="font-noto">Noto Sans</option>
+                                    <option value="font-pingfang">苹方</option>
+                                    <option value="font-hiragino">思源黑体</option>
+                                    <option value="font-microsoft">微软雅黑</option>
+                                </select>
+                            </div>
+                            <button id="copy-rich-text" class="bg-green-600 text-white px-3 py-1 rounded-lg hover:bg-green-700 text-sm flex items-center gap-1 transition-all duration-200 hover:shadow-md">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span id="copy-rich-text">复制富文本</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="height: 600px; position: relative; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 0.5rem;">
+                        <div id="preview-container" class="prose max-w-none theme-minimal font-inter" style="height: 100%; overflow-y: auto; position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 1rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="mt-8 text-center text-gray-500 text-sm">
+            <p>Made with ❤️ for Markdown Users</p>
+        </footer>
+    </div>
+
+    <!-- Markdown帮助模态框 -->
+    <div id="help-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center" style="display: none;">
+        <div class="modal-content bg-white rounded-xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+                <h2 class="text-2xl font-bold text-gray-800">Markdown语法指南</h2>
+                <span class="close-button text-gray-500 hover:text-gray-700 text-2xl cursor-pointer">&times;</span>
+            </div>
+            
+            <div class="px-6 py-6">
+                <div class="space-y-8">
+                    <!-- 基础语法 -->
+                        <!-- 标题 -->
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-gray-50 border-b border-gray-200 px-6 py-4">
+                                <h3 class="text-lg font-semibold text-gray-800">标题</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">输入</div>
+                                        <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+# 一级标题
+## 二级标题  
+### 三级标题</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                        <div class="space-y-2">
+                                            <div class="text-2xl font-bold text-gray-800"># 一级标题</div>
+                                            <div class="text-xl font-semibold text-gray-700">## 二级标题</div>
+                                            <div class="text-lg font-medium text-gray-700">### 三级标题</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 强调 -->
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-gray-50 border-b border-gray-200 px-6 py-4">
+                                <h3 class="text-lg font-semibold text-gray-800">强调</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">输入</div>
+                                        <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+**粗体文本**
+*斜体文本*</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                        <div class="space-y-3">
+                                            <div class="text-gray-700"><strong>粗体文本</strong></div>
+                                            <div class="text-gray-700"><em>斜体文本</em></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 列表 -->
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-gray-50 border-b border-gray-200 px-6 py-4">
+                                <h3 class="text-lg font-semibold text-gray-800">列表</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- 无序列表 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">无序列表</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+- 项目1
+- 项目2
+- 项目3</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                                    <li>项目1</li>
+                                                    <li>项目2</li>
+                                                    <li>项目3</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 有序列表 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">有序列表</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+1. 第一个项目
+2. 第二个项目
+3. 第三个项目</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                                                    <li>第一个项目</li>
+                                                    <li>第二个项目</li>
+                                                    <li>第三个项目</li>
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 高级语法 -->
+                        <!-- 链接和图片 -->
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-gray-50 border-b border-gray-200 px-6 py-4">
+                                <h3 class="text-lg font-semibold text-gray-800">链接和图片</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- 链接 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">链接</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+[链接文本](https://www.example.com)</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <a href="https://www.example.com" class="text-blue-600 hover:text-blue-800 hover:underline">链接文本</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 图片 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">图片</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+![替代文本](image.jpg)</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <div class="border border-gray-300 rounded-lg p-4 bg-gray-50 text-center text-gray-500">
+                                                    [图片: 替代文本]
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 代码 -->
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-gray-50 border-b border-gray-200 px-6 py-4">
+                                <h3 class="text-lg font-semibold text-gray-800">代码</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- 行内代码 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">行内代码</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+`行内代码`</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <code class="bg-gray-100 text-pink-600 px-2 py-1 rounded text-sm font-mono">行内代码</code>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 代码块 -->
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">代码块</div>
+                                        <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto mb-3">
+```
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "age": 25
+}
+```</div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                        <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "age": 25
+}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他元素 -->
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                            <div class="bg-gray-50 border-b border-gray-200 px-6 py-4">
+                                <h3 class="text-lg font-semibold text-gray-800">其他元素</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- 引用 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">引用</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+> 引用文本</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <blockquote class="border-l-4 border-blue-400 pl-4 py-2 italic text-gray-600">
+                                                    引用文本
+                                                </blockquote>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 分隔线 -->
+                                    <div>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">分隔线</div>
+                                                <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+---</div>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                                <hr class="border-t border-gray-300 my-4">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 表格 -->
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">表格</div>
+                                        <div class="bg-gray-900 text-gray-100 rounded-lg p-4 font-mono text-sm overflow-x-auto mb-3">
+| 语法 | 描述 |
+| ----------- | ----------- |
+| 标题 | 标题 |
+| 段落 | 文本 |</div>
+                                        <div class="text-sm font-medium text-gray-500 mb-2">效果</div>
+                                        <div class="overflow-x-auto">
+                                            <table class="min-w-full border border-gray-300 rounded-lg">
+                                                <thead>
+                                                    <tr class="bg-gray-100">
+                                                        <th class="border border-gray-300 px-4 py-2 text-left text-gray-700">语法</th>
+                                                        <th class="border border-gray-300 px-4 py-2 text-left text-gray-700">描述</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="border border-gray-300 px-4 py-2 text-gray-600">标题</td>
+                                                        <td class="border border-gray-300 px-4 py-2 text-gray-600">标题</td>
+                                                    </tr>
+                                                    <tr class="bg-gray-50">
+                                                        <td class="border border-gray-300 px-4 py-2 text-gray-600">段落</td>
+                                                        <td class="border border-gray-300 px-4 py-2 text-gray-600">文本</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const markdownInput = document.getElementById('markdown-input');
+        const previewContainer = document.getElementById('preview-container');
+        const fileInput = document.getElementById('file-input');
+        const clearBtn = document.getElementById('clear-btn');
+        const helpModal = document.getElementById('help-modal');
+        const closeHelpModalBtn = document.querySelector('.close-button');
+        const helpBtn = document.getElementById('help-btn');
+        const themeSelector = document.getElementById('theme-selector');
+        const fontSelector = document.getElementById('font-selector');
+        const copyRichTextBtn = document.getElementById('copy-rich-text');
+        const exportMdBtn = document.getElementById('export-md');
+        const exportHtmlBtn = document.getElementById('export-html');
+        const exportPdfBtn = document.getElementById('export-pdf');
+        const exportJpgBtn = document.getElementById('export-jpg');
+
+        // 解析Markdown
+        function parseMarkdown(markdown) {
+            // 分割成行
+            const lines = markdown.split('\n');
+            let html = '';
+            let currentListType = null; // 'ul', 'ol', 或 'task'
+            let listBuffer = [];
+            
+            // 刷新列表缓冲区的辅助函数
+            function flushList() {
+                if (listBuffer.length > 0) {
+                    const listTag = currentListType === 'ol' ? 'ol' : 'ul';
+                    const listClass = currentListType === 'task' ? 'task-list' : '';
+                    html += `<${listTag} class="my-4 ${listClass}">${listBuffer.join('')}</${listTag}>\n`;
+                    listBuffer = [];
+                    currentListType = null;
+                }
+            }
+
+            // 处理每一行
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                
+                // 跳过空行
+                if (line === '') {
+                    flushList();
+                    html += '\n';
+                    continue;
+                }
+
+                // 检查标题
+                if (line.match(/^#{1,6}\s/)) {
+                    flushList();
+                    const level = (line.match(/^#+/) || [''])[0].length;
+                    const text = line.replace(/^#+ /, '');
+                    // 使用基础样式，让CSS主题类来控制颜色
+                    const fontSize = level === 1 ? '2.25rem' : (level === 2 ? '1.8rem' : (level === 3 ? '1.5rem' : '1.25rem'));
+                    const marginTop = '1.5em';
+                    const marginBottom = '0.5em';
+                    const fontWeight = '600';
+                    const padding = level <= 2 ? '0.5em 0.75em' : '0.3em 0.5em';
+                    const borderRadius = '8px';
+                    
+                    html += `<h${level} style="
+                        font-size: ${fontSize};
+                        margin-top: ${marginTop};
+                        margin-bottom: ${marginBottom};
+                        font-weight: ${fontWeight};
+                        padding: ${padding};
+                        border-radius: ${borderRadius};
+                    ">${processInlineMarkdown(text)}</h${level}>\n`;
+                    continue;
+                }
+
+                // 检查分隔线
+                if (line.match(/^[-*_]{3,}$/)) {
+                    flushList();
+                    html += '<hr class="my-6 border-t border-gray-300">\n';
+                    continue;
+                }
+
+                // 检查引用
+                if (line.startsWith('>')) {
+                    flushList();
+                    const quoteText = line.replace(/^>\s*/, '');
+                    // 只有当引用文本不为空时才添加引用块
+                    if (quoteText.trim() !== '') {
+                        // 使用内联样式替代可能导致问题的类名
+                        html += `<blockquote style="
+                            border-left: 4px solid currentColor;
+                            padding-left: 1rem;
+                            margin: 1rem 0;
+                            font-style: italic;
+                            opacity: 0.8;
+                        ">${processInlineMarkdown(quoteText)}</blockquote>\n`;
+                    }
+                    continue;
+                }
+
+                // 检查代码块（围栏式）
+                if (line.match(/^```/)) {
+                    flushList();
+                    // 找到代码块的结束
+                    let endIndex = i + 1;
+                    while (endIndex < lines.length && !lines[endIndex].match(/^```/)) {
+                        endIndex++;
+                    }
+                    const code = lines.slice(i + 1, endIndex).join('\n');
+                    const language = (line.match(/^```(\w+)/) || [null, ''])[1];
+                    html += `<pre class="bg-gray-800 text-white p-4 rounded-lg overflow-x-auto my-4"><code class="language-${language}">${code}</code></pre>\n`;
+                    i = endIndex; // 跳过前面的内容
+                    continue;
+                }
+
+                // 检查任务列表项
+                if (line.match(/^-\s*\[[x ]\]\s/)) {
+                    const checked = line.match(/^-\s*\[(x)\]\s/) ? 'checked' : '';
+                    const text = line.replace(/^-\s*\[[x ]\]\s/, '');
+                    
+                    if (currentListType !== 'task') {
+                        flushList();
+                        currentListType = 'task';
+                    }
+                    listBuffer.push(`<li class="flex items-center mb-2"><input type="checkbox" ${checked} disabled class="mr-2">${processInlineMarkdown(text)}</li>\n`);
+                    continue;
+                }
+
+                // 检查无序列表项
+                if (line.match(/^[-\*\+]\s/)) {
+                    const text = line.replace(/^[-\*\+]\s/, '');
+                    
+                    if (currentListType !== 'ul') {
+                        flushList();
+                        currentListType = 'ul';
+                    }
+                    listBuffer.push(`<li class="list-disc ml-6 mb-2">${processInlineMarkdown(text)}</li>\n`);
+                    continue;
+                }
+
+                // 检查有序列表项
+                if (line.match(/^\d+\.\s/)) {
+                    const match = line.match(/^(\d+)\.\s/);
+                    const num = match ? match[1] : '';
+                    const text = line.replace(/^\d+\.\s/, '');
+                    
+                    if (currentListType !== 'ol') {
+                        flushList();
+                        currentListType = 'ol';
+                    }
+                    listBuffer.push(`<li value="${num}" class="list-decimal ml-6 mb-2">${processInlineMarkdown(text)}</li>\n`);
+                    continue;
+                }
+
+                // 检查表格（完全重写的表格解析逻辑）
+                if (line.match(/^\|.*\|$/)) {
+                    flushList();
+                    
+                    // 收集所有连续的表格行
+                    let tableLines = [];
+                    let hasSeparator = false;
+                    let j = i;
+                    
+                    while (j < lines.length && lines[j].match(/^\|.*\|$/)) {
+                        const currentLine = lines[j].trim();
+                        tableLines.push(currentLine);
+                        
+                        // 检查是否有分隔符行
+                        if (currentLine.match(/^\|[-: ]+\|$/)) {
+                            hasSeparator = true;
+                        }
+                        j++;
+                    }
+                    
+                    // 如果只有一行且不是分隔符，可能不是表格
+                    if (tableLines.length === 1 && !tableLines[0].match(/^\|[-: ]+\|$/)) {
+                        continue;
+                    }
+                    
+                    // 生成表格HTML（使用纯内联样式，避免任何类名）
+                    let tableHtml = '<table style="width: 100%; border-collapse: collapse; margin: 1.5em 0; border: 1px solid #e5e7eb;">\n';
+                    
+                    for (let k = 0; k < tableLines.length; k++) {
+                        const tableLine = tableLines[k];
+                        
+                        // 跳过分隔符行
+                        if (tableLine.match(/^\|[-: ]+\|$/)) {
+                            continue;
+                        }
+                        
+                        // 分割单元格
+                        const cells = tableLine.split('|').slice(1, -1); // 移除首尾空元素
+                        
+                        // 确定是否为表头行（第一行且有分隔符）
+                        const isHeaderRow = (k === 0 && hasSeparator);
+                        const rowTag = isHeaderRow ? 'th' : 'td';
+                        const rowStyle = isHeaderRow ? 
+                            'padding: 0.75rem 1rem; text-align: left; border: 1px solid #e5e7eb; font-weight: 600; background-color: #f9fafb;' : 
+                            'padding: 0.75rem 1rem; text-align: left; border: 1px solid #e5e7eb;';
+                        
+                        tableHtml += '<tr>\n';
+                        
+                        cells.forEach(cell => {
+                            const cellContent = cell.trim();
+                            
+                            // 检查合并单元格语法
+                            let cellAttrs = '';
+                            let finalContent = cellContent;
+                            
+                            // 检查rowspan
+                            const rowspanMatch = cellContent.match(/\{rowspan=(\d+)\}/);
+                            if (rowspanMatch) {
+                                cellAttrs += ` rowspan="${rowspanMatch[1]}"`;
+                                finalContent = cellContent.replace(/\{rowspan=\d+\}/, '').trim();
+                            }
+                            
+                            // 检查colspan
+                            const colspanMatch = cellContent.match(/\{colspan=(\d+)\}/);
+                            if (colspanMatch) {
+                                cellAttrs += ` colspan="${colspanMatch[1]}"`;
+                                finalContent = cellContent.replace(/\{colspan=\d+\}/, '').trim();
+                            }
+                            
+                            tableHtml += `<${rowTag}${cellAttrs} style="${rowStyle}">${processInlineMarkdown(finalContent)}</${rowTag}>\n`;
+                        });
+                        
+                        tableHtml += '</tr>\n';
+                    }
+                    
+                    tableHtml += '</table>\n';
+                    html += tableHtml;
+                    
+                    // 跳过已处理的行
+                    i = j - 1;
+                    continue;
+                }
+
+                // 如果不是上述任何一种，视为段落文本
+                flushList();
+                
+                // 处理行内markdown
+                line = lines[i]; // 使用原始行进行行内处理
+                line = processInlineMarkdown(line);
+                
+                // 如果不为空，添加段落标签
+                if (line.trim() !== '') {
+                    html += `<p class="mb-4">${line}</p>\n`;
+                }
+            }
+
+            // 刷新任何剩余的列表
+            flushList();
+
+            return html;
+        }
+
+        // 处理行内markdown的辅助函数
+        function processInlineMarkdown(text) {
+            // 行内代码
+            text = text.replace(/`([^`]+)`/g, '<code class="bg-gray-200 px-1 py-0.5 rounded">$1</code>');
+            
+            // 加粗
+            text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            
+            // 斜体
+            text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+            
+            // 删除线
+            text = text.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+            
+            // 下划线
+            text = text.replace(/__([^_]+)__/g, '<u>$1</u>');
+            
+            // 链接
+            text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-blue-600 hover:underline">$1</a>');
+            
+            // 图片
+            text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="max-w-full h-auto my-4 rounded-lg shadow-md">');
+            
+            return text;
+        }
+
+        // 更新预览
+        function updatePreview() {
+            const markdown = markdownInput.value;
+            const html = parseMarkdown(markdown);
+            previewContainer.innerHTML = html;
+            // 确保预览容器保持固定高度和滚动条
+            ensurePreviewHeight();
+        }
+        
+        // 确保预览容器保持固定高度的函数
+        function ensurePreviewHeight() {
+            const preview = document.getElementById('preview-container');
+            if (preview) {
+                // 强制重置高度样式
+                preview.style.height = '100%';
+                preview.style.overflowY = 'auto';
+                preview.style.overflowX = 'hidden';
+                
+                // 触发重排
+                preview.scrollTop = preview.scrollTop;
+            }
+        }
+
+        // 监听输入事件
+        markdownInput.addEventListener('input', () => {
+            updatePreview();
+            updateWordCount();
+            // 确保粘贴长文本后仍然保持固定高度和滚动条
+            ensureTextareaHeight();
+        });
+        
+        // 监听粘贴事件，确保粘贴长文本后保持固定高度
+        markdownInput.addEventListener('paste', (e) => {
+            // 使用setTimeout确保在粘贴内容处理完成后执行
+            setTimeout(() => {
+                ensureTextareaHeight();
+                updatePreview();
+                updateWordCount();
+                // 确保预览容器也保持固定高度
+                ensurePreviewHeight();
+            }, 0);
+        });
+        
+        // 确保文本框保持固定高度的函数
+        function ensureTextareaHeight() {
+            const textarea = document.getElementById('markdown-input');
+            if (textarea) {
+                // 强制重置高度样式
+                textarea.style.height = '500px';
+                textarea.style.minHeight = '500px';
+                textarea.style.maxHeight = '500px';
+                textarea.style.overflowY = 'auto';
+                textarea.style.overflowX = 'hidden';
+                
+                // 触发重排
+                textarea.scrollTop = textarea.scrollTop;
+            }
+        }
+
+        // 文件导入
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    markdownInput.value = e.target.result;
+                    updatePreview();
+                    updateWordCount();
+                    // 确保文件加载后文本框和预览容器都保持固定高度
+                    setTimeout(() => {
+                        ensureTextareaHeight();
+                        ensurePreviewHeight();
+                    }, 0);
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // 清空按钮
+        clearBtn.addEventListener('click', () => {
+            markdownInput.value = '';
+            updatePreview();
+            updateWordCount();
+        });
+
+        // 工具栏功能
+        document.querySelectorAll('[data-command]').forEach(button => {
+            button.addEventListener('click', () => {
+                const command = button.dataset.command;
+                const start = markdownInput.selectionStart;
+                const end = markdownInput.selectionEnd;
+                const selectedText = markdownInput.value.substring(start, end);
+                let insertText = '';
+
+                switch (command) {
+                    case 'heading1':
+                        insertText = `# ${selectedText || '标题 1'}`;
+                        break;
+                    case 'heading2':
+                        insertText = `## ${selectedText || '标题 2'}`;
+                        break;
+                    case 'heading3':
+                        insertText = `### ${selectedText || '标题 3'}`;
+                        break;
+                    case 'bold':
+                        insertText = `**${selectedText || '加粗文本'}**`;
+                        break;
+                    case 'italic':
+                        insertText = `*${selectedText || '斜体文本'}*`;
+                        break;
+                    case 'strikethrough':
+                        insertText = `~~${selectedText || '删除线文本'}~~`;
+                        break;
+                    case 'underline':
+                        insertText = `__${selectedText || '下划线文本'}__`;
+                        break;
+                    case 'quote':
+                        insertText = `> ${selectedText || '引用文本'}`;
+                        break;
+                    case 'ul':
+                        insertText = `- ${selectedText || '列表项'}`;
+                        break;
+                    case 'ol':
+                        insertText = `1. ${selectedText || '列表项'}`;
+                        break;
+                    case 'code':
+                        insertText = `\`${selectedText || '代码'}\``;
+                        break;
+                    case 'link':
+                        insertText = `[${selectedText || '链接文本'}](url)`;
+                        break;
+                    case 'codeblock':
+                        insertText = `
+\`\`\`
+${selectedText || '// 代码块'}
+\`\`\`
+`;
+                        break;
+                    case 'image':
+                        insertText = `![${selectedText || '替代文本'}](image.jpg)`;
+                        break;
+                    case 'hr':
+                        insertText = `---`;
+                        break;
+                    case 'table':
+                        insertText = `
+| 语法 | 描述 |
+| ----------- | ----------- |
+| 标题 | 标题 |
+| 段落 | 文本 |
+`;
+                        break;
+                    case 'task':
+                        insertText = `- [ ] ${selectedText || '任务项'}`;
+                        break;
+                }
+
+                markdownInput.value = markdownInput.value.substring(0, start) + insertText + markdownInput.value.substring(end);
+                updatePreview();
+                markdownInput.focus();
+                const newCursorPos = start + insertText.length;
+                markdownInput.setSelectionRange(newCursorPos, newCursorPos);
+            });
+        });
+
+        // 主题切换功能
+        document.getElementById('theme-selector').addEventListener('change', () => {
+            const selectedTheme = document.getElementById('theme-selector').value;
+            const selectedFont = document.getElementById('font-selector').value;
+            console.log('主题选择器变更:', selectedTheme);
+            
+            // 移除所有主题类
+            previewContainer.className = previewContainer.className.replace(/theme-\w+/g, '');
+            
+            // 移除所有字体类
+            previewContainer.className = previewContainer.className.replace(/font-\w+/g, '');
+            
+            // 添加新的主题类和字体类
+            previewContainer.className += ` ${selectedTheme} ${selectedFont}`;
+            console.log('更新后的类名:', previewContainer.className);
+            
+            // 应用主题样式
+            applyThemeStyles(selectedTheme);
+            
+            // 应用字体样式
+            applyFontStyles(selectedFont);
+            
+            // 重新渲染预览内容
+            updatePreview();
+        });
+        
+        // 字体切换功能 - 简化版本
+        document.getElementById('font-selector').addEventListener('change', () => {
+            const selectedFont = document.getElementById('font-selector').value;
+            console.log('字体选择器变更:', selectedFont);
+            
+            // 直接应用字体样式
+            applyFontStyles(selectedFont);
+        });
+        
+        // 字体切换功能在DOMContentLoaded内部已定义
+        
+        // 应用字体样式的函数 - 修复版本（避免覆盖主题样式）
+        function applyFontStyles(fontName) {
+            console.log('=== 开始应用字体:', fontName, '===');
+            
+            // 1. 移除所有字体类
+            const fontClasses = ['font-inter', 'font-sans', 'font-serif', 'font-mono', 'font-noto', 'font-pingfang', 'font-hiragino', 'font-microsoft'];
+            fontClasses.forEach(cls => {
+                previewContainer.classList.remove(cls);
+            });
+            console.log('1. 移除所有字体类');
+            
+            // 2. 应用新的字体类
+            if (fontClasses.includes(fontName)) {
+                previewContainer.classList.add(fontName);
+                console.log('2. 添加字体类:', fontName);
+            } else {
+                previewContainer.classList.add('font-inter');
+                console.log('2. 使用默认字体类: font-inter');
+            }
+            
+            // 3. 确定目标字体
+            let targetFont = '';
+            switch(fontName) {
+                case 'font-pingfang':
+                    targetFont = "'PingFang SC', sans-serif";
+                    break;
+                case 'font-hiragino':
+                    targetFont = "'Hiragino Sans GB', sans-serif";
+                    break;
+                case 'font-microsoft':
+                    targetFont = "'Microsoft YaHei', sans-serif";
+                    break;
+                case 'font-noto':
+                    targetFont = "'Noto Sans SC', sans-serif";
+                    break;
+                case 'font-inter':
+                    targetFont = "'Inter', sans-serif";
+                    break;
+                case 'font-sans':
+                    targetFont = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+                    break;
+                case 'font-serif':
+                    targetFont = "Georgia, 'Times New Roman', serif";
+                    break;
+                case 'font-mono':
+                    targetFont = "'SF Mono', Monaco, 'Consolas', monospace";
+                    break;
+                default:
+                    targetFont = "-apple-system, BlinkMacSystemFont, sans-serif";
+            }
+            
+            // 4. 只设置字体相关样式，避免影响主题
+            const currentStyle = previewContainer.style.cssText;
+            // 移除现有的字体相关样式
+            const cleanedStyle = currentStyle.replace(/font-family[^;]+;?/g, '').replace(/font-size[^;]+;?/g, '').trim();
+            // 只添加字体样式
+            previewContainer.style.cssText = cleanedStyle + (cleanedStyle ? ' ' : '') + `font-family: ${targetFont} !important;`;
+            console.log('3. 设置字体样式:', targetFont);
+            
+            // 5. 只对非标题文本元素应用字体样式
+            const textElements = previewContainer.querySelectorAll('p, li, blockquote, table, th, td');
+            textElements.forEach(el => {
+                if (!el.closest('code') && !el.closest('pre')) {
+                    // 只设置字体，不影响其他样式
+                    el.style.fontFamily = targetFont;
+                }
+            });
+            console.log('4. 应用到文本子元素:', textElements.length, '个元素');
+            
+            // 6. 确保代码块使用等宽字体
+            const codeElements = previewContainer.querySelectorAll('code, pre');
+            codeElements.forEach(el => {
+                el.style.fontFamily = "'SF Mono', Monaco, 'Consolas', monospace";
+            });
+            console.log('5. 确保代码块使用等宽字体:', codeElements.length, '个元素');
+            
+            // 7. 强制重绘
+            previewContainer.style.display = 'none';
+            void previewContainer.offsetWidth; // 触发重排
+            previewContainer.style.display = 'block';
+            console.log('6. 强制重绘完成');
+            
+            // 8. 显示调试信息
+            setTimeout(() => {
+                const computed = window.getComputedStyle(previewContainer);
+                console.log('=== 字体应用完成 ===');
+                console.log('最终类名:', previewContainer.className);
+                console.log('计算字体系列:', computed.fontFamily);
+                console.log('背景颜色:', computed.backgroundColor);
+                console.log('文本颜色:', computed.color);
+            }, 50);
+        }
+        
+        // 应用主题样式的函数
+        function applyThemeStyles(themeName) {
+            const themeStyles = {
+                'theme-default': {
+                    h1Bg: 'rgba(59, 130, 246, 0.1)',
+                    h1Color: '#1e40af',
+                    h2Bg: 'rgba(99, 102, 241, 0.1)',
+                    h2Color: '#3730a3',
+                    h3Bg: 'rgba(168, 85, 247, 0.05)',
+                    h3Color: '#6d28d9'
+                },
+                'theme-blue': {
+                    h1Bg: 'rgba(59, 130, 246, 0.2)',
+                    h1Color: '#1e40af',
+                    h2Bg: 'rgba(59, 130, 246, 0.1)',
+                    h2Color: '#1d4ed8',
+                    h3Bg: 'rgba(34, 211, 238, 0.1)',
+                    h3Color: '#0369a1'
+                },
+                'theme-green': {
+                    h1Bg: 'rgba(34, 197, 94, 0.2)',
+                    h1Color: '#15803d',
+                    h2Bg: 'rgba(34, 197, 94, 0.1)',
+                    h2Color: '#16a34a',
+                    h3Bg: 'rgba(16, 185, 129, 0.1)',
+                    h3Color: '#065f46'
+                },
+                'theme-orange': {
+                    h1Bg: 'rgba(249, 115, 22, 0.2)',
+                    h1Color: '#c2410c',
+                    h2Bg: 'rgba(249, 115, 22, 0.1)',
+                    h2Color: '#ea580c',
+                    h3Bg: 'rgba(251, 191, 36, 0.1)',
+                    h3Color: '#b45309'
+                },
+                'theme-red': {
+                    h1Bg: 'rgba(239, 68, 68, 0.2)',
+                    h1Color: '#b91c1c',
+                    h2Bg: 'rgba(239, 68, 68, 0.1)',
+                    h2Color: '#dc2626',
+                    h3Bg: 'rgba(244, 114, 182, 0.1)',
+                    h3Color: '#be185d'
+                },
+                'theme-minimal': {
+                    h1Bg: 'transparent',
+                    h1Color: '#111827',
+                    h2Bg: 'transparent',
+                    h2Color: '#1f2937',
+                    h3Bg: 'transparent',
+                    h3Color: '#374151'
+                },
+                'theme-modern': {
+                    h1Bg: 'transparent',
+                    h1Color: '#4f46e5',
+                    h2Bg: 'transparent',
+                    h2Color: '#4338ca',
+                    h3Bg: 'transparent',
+                    h3Color: '#3730a3'
+                },
+                'theme-classic': {
+                    h1Bg: 'transparent',
+                    h1Color: '#000000',
+                    h2Bg: 'transparent',
+                    h2Color: '#333333',
+                    h3Bg: 'transparent',
+                    h3Color: '#666666'
+                }
+            };
+            
+            const styles = themeStyles[themeName] || themeStyles['theme-default'];
+            
+            // 应用样式到所有标题元素
+            const headings = previewContainer.querySelectorAll('h1, h2, h3, h4, h5, h6');
+            headings.forEach(heading => {
+                const level = parseInt(heading.tagName[1]);
+                if (level === 1) {
+                    heading.style.backgroundColor = styles.h1Bg;
+                    heading.style.color = styles.h1Color;
+                } else if (level === 2) {
+                    heading.style.backgroundColor = styles.h2Bg;
+                    heading.style.color = styles.h2Color;
+                } else if (level === 3) {
+                    heading.style.backgroundColor = styles.h3Bg;
+                    heading.style.color = styles.h3Color;
+                }
+                
+                // 确保标题有适当的内边距和圆角
+                if (styles.h1Bg !== 'transparent') {
+                    heading.style.padding = '0.5rem 1rem';
+                    heading.style.borderRadius = '0.375rem';
+                } else {
+                    heading.style.padding = '0.25rem 0';
+                    heading.style.borderRadius = '0';
+                }
+            });
+        }
+        
+        // 直接应用主题样式的函数
+        function applyThemeStyles(themeName) {
+            const themeStyles = {
+                'theme-default': {
+                    h1Bg: 'rgba(59, 130, 246, 0.1)',
+                    h1Color: '#1e40af',
+                    h2Bg: 'rgba(99, 102, 241, 0.1)',
+                    h2Color: '#3730a3',
+                    h3Bg: 'rgba(168, 85, 247, 0.05)',
+                    h3Color: '#6d28d9'
+                },
+                'theme-blue': {
+                    h1Bg: 'rgba(59, 130, 246, 0.2)',
+                    h1Color: '#1e40af',
+                    h2Bg: 'rgba(59, 130, 246, 0.1)',
+                    h2Color: '#1d4ed8',
+                    h3Bg: 'rgba(34, 211, 238, 0.1)',
+                    h3Color: '#0369a1'
+                },
+                'theme-green': {
+                    h1Bg: 'rgba(34, 197, 94, 0.2)',
+                    h1Color: '#15803d',
+                    h2Bg: 'rgba(34, 197, 94, 0.1)',
+                    h2Color: '#16a34a',
+                    h3Bg: 'rgba(16, 185, 129, 0.1)',
+                    h3Color: '#065f46'
+                },
+                'theme-orange': {
+                    h1Bg: 'rgba(249, 115, 22, 0.2)',
+                    h1Color: '#c2410c',
+                    h2Bg: 'rgba(249, 115, 22, 0.1)',
+                    h2Color: '#ea580c',
+                    h3Bg: 'rgba(251, 191, 36, 0.1)',
+                    h3Color: '#b45309'
+                },
+                'theme-red': {
+                    h1Bg: 'rgba(239, 68, 68, 0.2)',
+                    h1Color: '#b91c1c',
+                    h2Bg: 'rgba(239, 68, 68, 0.1)',
+                    h2Color: '#dc2626',
+                    h3Bg: 'rgba(244, 114, 182, 0.1)',
+                    h3Color: '#be185d'
+                },
+                'theme-purple': {
+                    h1Bg: 'rgba(168, 85, 247, 0.2)',
+                    h1Color: '#7e22ce',
+                    h2Bg: 'rgba(168, 85, 247, 0.1)',
+                    h2Color: '#8b5cf6',
+                    h3Bg: 'rgba(216, 180, 254, 0.1)',
+                    h3Color: '#6d28d9'
+                },
+                'theme-gray': {
+                    h1Bg: 'rgba(156, 163, 175, 0.2)',
+                    h1Color: '#374151',
+                    h2Bg: 'rgba(156, 163, 175, 0.1)',
+                    h2Color: '#4b5563',
+                    h3Bg: 'rgba(209, 213, 219, 0.1)',
+                    h3Color: '#6b7280'
+                },
+                'theme-pastel': {
+                    h1Bg: 'rgba(244, 114, 182, 0.1)',
+                    h1Color: '#be185d',
+                    h2Bg: 'rgba(192, 132, 252, 0.1)',
+                    h2Color: '#7c3aed',
+                    h3Bg: 'rgba(96, 165, 250, 0.1)',
+                    h3Color: '#2563eb'
+                },
+                'theme-vintage': {
+                    h1Bg: 'rgba(252, 211, 77, 0.1)',
+                    h1Color: '#b45309',
+                    h2Bg: 'rgba(251, 191, 36, 0.05)',
+                    h2Color: '#d97706',
+                    h3Bg: 'rgba(249, 115, 22, 0.05)',
+                    h3Color: '#ea580c'
+                },
+                'theme-minimal': {
+                    h1Bg: 'transparent',
+                    h1Color: '#111827',
+                    h2Bg: 'transparent',
+                    h2Color: '#1f2937',
+                    h3Bg: 'transparent',
+                    h3Color: '#374151'
+                }
+            };
+            
+            const styles = themeStyles[themeName] || themeStyles['theme-default'];
+            
+            // 创建或更新样式表
+            let styleSheet = document.getElementById('theme-dynamic-styles');
+            if (!styleSheet) {
+                styleSheet = document.createElement('style');
+                styleSheet.id = 'theme-dynamic-styles';
+                document.head.appendChild(styleSheet);
+            }
+            
+            // 直接写入样式规则
+            styleSheet.textContent = `
+                #preview-container h1 {
+                    background-color: ${styles.h1Bg} !important;
+                    color: ${styles.h1Color} !important;
+                    border-bottom: 2px solid ${styles.h1Color}33 !important;
+                }
+                #preview-container h2 {
+                    background-color: ${styles.h2Bg} !important;
+                    color: ${styles.h2Color} !important;
+                    border-bottom: 1px solid ${styles.h2Color}33 !important;
+                }
+                #preview-container h3 {
+                    background-color: ${styles.h3Bg} !important;
+                    color: ${styles.h3Color} !important;
+                }
+                #preview-container h4,
+                #preview-container h5,
+                #preview-container h6 {
+                    color: ${styles.h3Color} !important;
+                }
+            `;
+        }
+
+        // 帮助模态框功能
+        helpBtn.addEventListener('click', () => {
+            helpModal.style.display = 'block';
+        });
+
+        closeHelpModalBtn.addEventListener('click', () => {
+            helpModal.style.display = 'none';
+        });
+
+        helpModal.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                helpModal.style.display = 'none';
+            }
+        });
+
+        // 复制富文本功能 - 终极修复版
+        copyRichTextBtn.addEventListener('click', async () => {
+            try {
+                // 显示复制中状态
+                copyRichTextBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 mr-1 animate-spin"></i> 复制中...';
+                copyRichTextBtn.classList.remove('bg-green-600');
+                copyRichTextBtn.classList.add('bg-yellow-600');
+                
+                // 创建一个包含样式的临时容器
+                const tempDiv = document.createElement('div');
+                tempDiv.style.position = 'fixed';
+                tempDiv.style.left = '-9999px';
+                tempDiv.style.top = '-9999px';
+                tempDiv.style.width = '800px';
+                tempDiv.style.padding = '20px';
+                tempDiv.style.backgroundColor = 'white';
+                tempDiv.style.color = '#333';
+                tempDiv.style.fontFamily = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                tempDiv.style.fontSize = '16px';
+                tempDiv.style.lineHeight = '1.6';
+                
+                // 直接复制预览容器的内容，不使用cloneNode以避免样式丢失
+                tempDiv.innerHTML = previewContainer.innerHTML;
+                
+                // 为标题元素直接添加关键样式
+                const headings = tempDiv.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                headings.forEach((heading, index) => {
+                    // 获取原始标题的样式
+                    const originalHeading = previewContainer.querySelectorAll('h1, h2, h3, h4, h5, h6')[index];
+                    if (originalHeading) {
+                        const originalStyle = window.getComputedStyle(originalHeading);
+                        
+                        // 强制应用关键样式
+                        heading.style.backgroundColor = originalStyle.backgroundColor;
+                        heading.style.color = originalStyle.color;
+                        heading.style.fontSize = originalStyle.fontSize;
+                        heading.style.fontWeight = originalStyle.fontWeight;
+                        heading.style.padding = originalStyle.padding;
+                        heading.style.margin = originalStyle.margin;
+                        heading.style.border = originalStyle.border;
+                        heading.style.borderRadius = originalStyle.borderRadius;
+                        heading.style.fontFamily = originalStyle.fontFamily;
+                        heading.style.lineHeight = originalStyle.lineHeight;
+                        heading.style.textAlign = originalStyle.textAlign;
+                        
+                        // 确保背景色和文字颜色正确应用
+                        if (originalStyle.backgroundColor && originalStyle.backgroundColor !== 'rgba(0, 0, 0, 0)' && originalStyle.backgroundColor !== 'transparent') {
+                            heading.style.backgroundColor = originalStyle.backgroundColor;
+                            heading.style.color = originalStyle.color;
+                            heading.style.padding = '0.5rem 1rem';
+                            heading.style.borderRadius = '0.375rem';
+                        }
+                    }
+                });
+                
+                // 为其他元素添加样式
+                const codeBlocks = tempDiv.querySelectorAll('pre, code');
+                codeBlocks.forEach((code, index) => {
+                    const originalCode = previewContainer.querySelectorAll('pre, code')[index];
+                    if (originalCode) {
+                        const originalStyle = window.getComputedStyle(originalCode);
+                        code.style.backgroundColor = originalStyle.backgroundColor;
+                        code.style.color = originalStyle.color;
+                        code.style.fontFamily = originalStyle.fontFamily;
+                        code.style.padding = originalStyle.padding;
+                        code.style.borderRadius = originalStyle.borderRadius;
+                    }
+                });
+                
+                // 修复列表缩进问题
+                const lists = tempDiv.querySelectorAll('ul, ol');
+                lists.forEach((list, index) => {
+                    const originalList = previewContainer.querySelectorAll('ul, ol')[index];
+                    if (originalList) {
+                        const originalStyle = window.getComputedStyle(originalList);
+                        list.style.marginLeft = originalStyle.marginLeft;
+                        list.style.paddingLeft = originalStyle.paddingLeft;
+                        list.style.listStyleType = originalStyle.listStyleType;
+                        list.style.listStylePosition = originalStyle.listStylePosition;
+                    }
+                });
+                
+                // 为列表项添加样式
+                const listItems = tempDiv.querySelectorAll('li');
+                listItems.forEach((item, index) => {
+                    const originalItem = previewContainer.querySelectorAll('li')[index];
+                    if (originalItem) {
+                        const originalStyle = window.getComputedStyle(originalItem);
+                        item.style.marginLeft = originalStyle.marginLeft;
+                        item.style.paddingLeft = originalStyle.paddingLeft;
+                        item.style.textIndent = originalStyle.textIndent;
+                        item.style.color = originalStyle.color;
+                    }
+                });
+                
+                // 修复段落和普通文本的颜色问题
+                const paragraphs = tempDiv.querySelectorAll('p, span, div');
+                paragraphs.forEach((para, index) => {
+                    const originalPara = previewContainer.querySelectorAll('p, span, div')[index];
+                    if (originalPara) {
+                        const originalStyle = window.getComputedStyle(originalPara);
+                        para.style.color = originalStyle.color;
+                        para.style.fontFamily = originalStyle.fontFamily;
+                        para.style.fontSize = originalStyle.fontSize;
+                        para.style.lineHeight = originalStyle.lineHeight;
+                    }
+                });
+                
+                // 修复所有文本元素的颜色
+                const allTextElements = tempDiv.querySelectorAll('*');
+                allTextElements.forEach((el, index) => {
+                    const originalEl = previewContainer.querySelectorAll('*')[index];
+                    if (originalEl && el.tagName !== 'HTML' && el.tagName !== 'BODY' && el.tagName !== 'HEAD') {
+                        const originalStyle = window.getComputedStyle(originalEl);
+                        // 确保文本颜色正确应用
+                        if (originalStyle.color && originalStyle.color !== 'rgba(0, 0, 0, 0)' && originalStyle.color !== 'transparent') {
+                            el.style.color = originalStyle.color;
+                        }
+                    }
+                });
+                
+                // 添加到文档
+                document.body.appendChild(tempDiv);
+                
+                // 等待DOM更新
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                try {
+                    // 选择内容
+                    const range = document.createRange();
+                    range.selectNodeContents(tempDiv);
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    
+                    // 执行复制
+                    const successful = document.execCommand('copy');
+                    
+                    // 清理
+                    document.body.removeChild(tempDiv);
+                    window.getSelection().removeAllRanges();
+                    
+                    if (successful) {
+                        handleCopySuccess();
+                    } else {
+                        // 如果富文本复制失败，尝试降级方案
+                        document.body.removeChild(tempDiv);
+                        await fallbackCopy();
+                    }
+                } catch (copyError) {
+                    // 清理
+                    document.body.removeChild(tempDiv);
+                    
+                    // 尝试降级方案
+                    await fallbackCopy();
+                }
+            } catch (error) {
+                console.error('复制失败:', error);
+                handleCopyError();
+            }
+        });
+        
+        // 应用内联样式到所有元素
+        function applyInlineStyles(element) {
+            const allElements = element.querySelectorAll('*');
+            
+            allElements.forEach(el => {
+                // 获取计算样式
+                const computedStyle = window.getComputedStyle(el);
+                
+                // 根据元素类型应用特定样式
+                if (el.tagName.match(/^H[1-6]$/)) {
+                    // 标题元素 - 增强版样式应用
+                    el.style.backgroundColor = computedStyle.backgroundColor;
+                    el.style.color = computedStyle.color;
+                    el.style.fontSize = computedStyle.fontSize;
+                    el.style.fontWeight = computedStyle.fontWeight;
+                    el.style.margin = computedStyle.margin;
+                    el.style.padding = computedStyle.padding;
+                    el.style.border = computedStyle.border;
+                    el.style.borderRadius = computedStyle.borderRadius;
+                    el.style.textAlign = computedStyle.textAlign;
+                    el.style.textTransform = computedStyle.textTransform;
+                    el.style.letterSpacing = computedStyle.letterSpacing;
+                    el.style.fontFamily = computedStyle.fontFamily;
+                    el.style.lineHeight = computedStyle.lineHeight;
+                    el.style.display = computedStyle.display;
+                    el.style.width = computedStyle.width;
+                    el.style.boxSizing = 'border-box';
+                    
+                    // 确保标题的重要样式不被覆盖
+                    if (el.style.backgroundColor && el.style.backgroundColor !== 'rgba(0, 0, 0, 0)' && el.style.backgroundColor !== 'transparent') {
+                        // 如果有背景色，确保文本颜色对比清晰
+                        el.style.color = computedStyle.color;
+                    }
+                } else if (el.tagName === 'PRE' || el.tagName === 'CODE') {
+                    // 代码元素
+                    el.style.backgroundColor = computedStyle.backgroundColor;
+                    el.style.color = computedStyle.color;
+                    el.style.fontFamily = computedStyle.fontFamily;
+                    el.style.padding = computedStyle.padding;
+                    el.style.borderRadius = computedStyle.borderRadius;
+                    el.style.overflow = computedStyle.overflow;
+                } else if (el.tagName === 'BLOCKQUOTE') {
+                    // 引用元素
+                    el.style.backgroundColor = computedStyle.backgroundColor;
+                    el.style.color = computedStyle.color;
+                    el.style.borderLeft = computedStyle.borderLeft;
+                    el.style.padding = computedStyle.padding;
+                    el.style.fontStyle = computedStyle.fontStyle;
+                } else if (el.tagName === 'TABLE' || el.tagName === 'TH' || el.tagName === 'TD') {
+                    // 表格元素
+                    el.style.backgroundColor = computedStyle.backgroundColor;
+                    el.style.color = computedStyle.color;
+                    el.style.border = computedStyle.border;
+                    el.style.padding = computedStyle.padding;
+                } else if (el.tagName === 'A') {
+                    // 链接元素
+                    el.style.color = computedStyle.color;
+                    el.style.textDecoration = computedStyle.textDecoration;
+                } else if (el.tagName === 'STRONG' || el.tagName === 'B') {
+                    // 加粗元素
+                    el.style.fontWeight = 'bold';
+                } else if (el.tagName === 'EM' || el.tagName === 'I') {
+                    // 斜体元素
+                    el.style.fontStyle = 'italic';
+                } else if (el.tagName === 'DEL' || el.tagName === 'S') {
+                    // 删除线元素
+                    el.style.textDecoration = 'line-through';
+                } else if (el.tagName === 'U') {
+                    // 下划线元素
+                    el.style.textDecoration = 'underline';
+                }
+                
+                // 确保基本样式
+                el.style.fontFamily = 'inherit';
+                el.style.fontSize = 'inherit';
+                el.style.lineHeight = 'inherit';
+                el.style.boxSizing = 'border-box';
+            });
+        }
+        
+        // 降级复制方案
+        async function fallbackCopy() {
+            try {
+                // 尝试使用现代Clipboard API复制HTML
+                if (navigator.clipboard && navigator.clipboard.write) {
+                    const htmlContent = previewContainer.innerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html' });
+                    const item = new ClipboardItem({ 'text/html': blob });
+                    await navigator.clipboard.write([item]);
+                    handleCopySuccess();
+                    return;
+                }
+            } catch (e) {
+                console.log('Clipboard API HTML复制失败:', e);
+            }
+            
+            // 最后尝试纯文本复制
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(previewContainer.textContent);
+                handleCopySuccess();
+            } else {
+                throw new Error('所有复制方法都失败了');
+            }
+        }
+        
+        // Hex颜色转RGBA工具函数
+        function hexToRgba(hex, alpha = 1) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+
+        
+        // 获取当前主题的样式
+        function getCurrentThemeStyles(themeName) {
+            const themeStyles = {
+                'theme-default': {
+                    h1Bg: 'rgba(59, 130, 246, 0.1)',
+                    h1Color: '#1e40af',
+                    h2Bg: 'rgba(99, 102, 241, 0.1)',
+                    h2Color: '#3730a3',
+                    h3Bg: 'rgba(168, 85, 247, 0.05)',
+                    h3Color: '#6d28d9',
+                    codeBg: '#f3f4f6',
+                    codeColor: '#374151',
+                    tableHeaderBg: '#f9fafb',
+                    tableHeaderColor: '#374151',
+                    blockquoteBg: '#f9fafb',
+                    blockquoteColor: '#6b7280',
+                    blockquoteBorder: '#d1d5db',
+                    linkColor: '#2563eb'
+                },
+                'theme-blue': {
+                    h1Bg: 'rgba(59, 130, 246, 0.2)',
+                    h1Color: '#1e40af',
+                    h2Bg: 'rgba(59, 130, 246, 0.1)',
+                    h2Color: '#1d4ed8',
+                    h3Bg: 'rgba(34, 211, 238, 0.1)',
+                    h3Color: '#0369a1',
+                    codeBg: '#eff6ff',
+                    codeColor: '#1e40af',
+                    tableHeaderBg: '#eff6ff',
+                    tableHeaderColor: '#1e40af',
+                    blockquoteBg: '#e0f2fe',
+                    blockquoteColor: '#0369a1',
+                    blockquoteBorder: '#0ea5e9',
+                    linkColor: '#1d4ed8'
+                },
+                'theme-green': {
+                    h1Bg: 'rgba(34, 197, 94, 0.2)',
+                    h1Color: '#15803d',
+                    h2Bg: 'rgba(34, 197, 94, 0.1)',
+                    h2Color: '#16a34a',
+                    h3Bg: 'rgba(16, 185, 129, 0.1)',
+                    h3Color: '#065f46',
+                    codeBg: '#f0fdf4',
+                    codeColor: '#15803d',
+                    tableHeaderBg: '#f0fdf4',
+                    tableHeaderColor: '#15803d',
+                    blockquoteBg: '#dcfce7',
+                    blockquoteColor: '#065f46',
+                    blockquoteBorder: '#16a34a',
+                    linkColor: '#16a34a'
+                },
+                'theme-orange': {
+                    h1Bg: 'rgba(249, 115, 22, 0.2)',
+                    h1Color: '#c2410c',
+                    h2Bg: 'rgba(249, 115, 22, 0.1)',
+                    h2Color: '#ea580c',
+                    h3Bg: 'rgba(251, 191, 36, 0.1)',
+                    h3Color: '#b45309',
+                    codeBg: '#fff7ed',
+                    codeColor: '#c2410c',
+                    tableHeaderBg: '#fff7ed',
+                    tableHeaderColor: '#c2410c',
+                    blockquoteBg: '#ffedd5',
+                    blockquoteColor: '#b45309',
+                    blockquoteBorder: '#ea580c',
+                    linkColor: '#ea580c'
+                },
+                'theme-red': {
+                    h1Bg: 'rgba(239, 68, 68, 0.2)',
+                    h1Color: '#b91c1c',
+                    h2Bg: 'rgba(239, 68, 68, 0.1)',
+                    h2Color: '#dc2626',
+                    h3Bg: 'rgba(244, 114, 182, 0.1)',
+                    h3Color: '#be185d',
+                    codeBg: '#fef2f2',
+                    codeColor: '#b91c1c',
+                    tableHeaderBg: '#fef2f2',
+                    tableHeaderColor: '#b91c1c',
+                    blockquoteBg: '#fee2e2',
+                    blockquoteColor: '#be185d',
+                    blockquoteBorder: '#dc2626',
+                    linkColor: '#dc2626'
+                },
+                'theme-purple': {
+                    h1Bg: 'rgba(168, 85, 247, 0.2)',
+                    h1Color: '#7e22ce',
+                    h2Bg: 'rgba(168, 85, 247, 0.1)',
+                    h2Color: '#8b5cf6',
+                    h3Bg: 'rgba(216, 180, 254, 0.1)',
+                    h3Color: '#6d28d9',
+                    codeBg: '#faf5ff',
+                    codeColor: '#7e22ce',
+                    tableHeaderBg: '#faf5ff',
+                    tableHeaderColor: '#7e22ce',
+                    blockquoteBg: '#f3e8ff',
+                    blockquoteColor: '#6d28d9',
+                    blockquoteBorder: '#8b5cf6',
+                    linkColor: '#8b5cf6'
+                },
+                'theme-gray': {
+                    h1Bg: 'rgba(156, 163, 175, 0.2)',
+                    h1Color: '#374151',
+                    h2Bg: 'rgba(156, 163, 175, 0.1)',
+                    h2Color: '#4b5563',
+                    h3Bg: 'rgba(209, 213, 219, 0.1)',
+                    h3Color: '#6b7280',
+                    codeBg: '#f9fafb',
+                    codeColor: '#374151',
+                    tableHeaderBg: '#f9fafb',
+                    tableHeaderColor: '#374151',
+                    blockquoteBg: '#f3f4f6',
+                    blockquoteColor: '#6b7280',
+                    blockquoteBorder: '#9ca3af',
+                    linkColor: '#4b5563'
+                },
+                'theme-pastel': {
+                    h1Bg: 'rgba(244, 114, 182, 0.1)',
+                    h1Color: '#be185d',
+                    h2Bg: 'rgba(192, 132, 252, 0.1)',
+                    h2Color: '#7c3aed',
+                    h3Bg: 'rgba(96, 165, 250, 0.1)',
+                    h3Color: '#2563eb',
+                    codeBg: '#fdf4ff',
+                    codeColor: '#7c3aed',
+                    tableHeaderBg: '#fdf4ff',
+                    tableHeaderColor: '#7c3aed',
+                    blockquoteBg: '#fae8ff',
+                    blockquoteColor: '#2563eb',
+                    blockquoteBorder: '#a855f7',
+                    linkColor: '#7c3aed'
+                },
+                'theme-vintage': {
+                    h1Bg: 'rgba(252, 211, 77, 0.1)',
+                    h1Color: '#b45309',
+                    h2Bg: 'rgba(251, 191, 36, 0.05)',
+                    h2Color: '#d97706',
+                    h3Bg: 'rgba(249, 115, 22, 0.05)',
+                    h3Color: '#ea580c',
+                    codeBg: '#fffbeb',
+                    codeColor: '#b45309',
+                    tableHeaderBg: '#fffbeb',
+                    tableHeaderColor: '#b45309',
+                    blockquoteBg: '#fef3c7',
+                    blockquoteColor: '#ea580c',
+                    blockquoteBorder: '#d97706',
+                    linkColor: '#d97706'
+                },
+                'theme-minimal': {
+                    h1Bg: 'transparent',
+                    h1Color: '#111827',
+                    h2Bg: 'transparent',
+                    h2Color: '#1f2937',
+                    h3Bg: 'transparent',
+                    h3Color: '#374151',
+                    codeBg: '#f9fafb',
+                    codeColor: '#374151',
+                    tableHeaderBg: '#f9fafb',
+                    tableHeaderColor: '#374151',
+                    blockquoteBg: 'transparent',
+                    blockquoteColor: '#6b7280',
+                    blockquoteBorder: '#d1d5db',
+                    linkColor: '#2563eb'
+                }
+            };
+            
+            return themeStyles[themeName] || themeStyles['theme-default'];
+        }
+        
+        // 辅助函数：HEX颜色转RGBA
+
+        
+        // 处理复制成功
+        function handleCopySuccess() {
+            copyRichTextBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> 复制成功';
+            copyRichTextBtn.classList.remove('bg-green-600', 'bg-yellow-600');
+            copyRichTextBtn.classList.add('bg-blue-600');
+            
+            // 2秒后恢复原状态
+            setTimeout(() => {
+                copyRichTextBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span id="copy-rich-text">复制富文本</span>';
+                copyRichTextBtn.classList.remove('bg-blue-600');
+                copyRichTextBtn.classList.add('bg-green-600');
+                lucide.createIcons();
+            }, 2000);
+        }
+        
+        // 处理复制错误
+        function handleCopyError() {
+            copyRichTextBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 mr-1"></i> 复制失败';
+            copyRichTextBtn.classList.remove('bg-green-600', 'bg-yellow-600');
+            copyRichTextBtn.classList.add('bg-red-600');
+            
+            // 2秒后恢复原状态
+            setTimeout(() => {
+                copyRichTextBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span id="copy-rich-text">复制富文本</span>';
+                copyRichTextBtn.classList.remove('bg-red-600');
+                copyRichTextBtn.classList.add('bg-green-600');
+                lucide.createIcons();
+            }, 2000);
+        }
+        
+        // 核心函数：智能处理元素样式，保留标题背景色
+        function processElementStyles(element) {
+            if (!element || element.nodeType !== 1) return;
+            
+            // 保留特殊元素的背景色（标题、代码块、表格、引用块等）
+            const preserveBackgroundElements = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'CODE', 'TABLE', 'TH', 'TD', 'BLOCKQUOTE'];
+            
+            // 对于普通文本容器元素，强制设置透明背景
+            if (!preserveBackgroundElements.includes(element.tagName)) {
+                element.style.backgroundColor = 'transparent !important';
+                element.style.background = 'transparent !important';
+                element.style.backgroundImage = 'none !important';
+            } else {
+                // 对于标题元素，确保保留背景色和文字颜色
+                if (element.tagName.match(/^H[1-6]$/)) {
+                    // 获取计算样式中的背景色和文字颜色
+                    const computedStyle = window.getComputedStyle(element);
+                    const bgColor = computedStyle.backgroundColor;
+                    const textColor = computedStyle.color;
+                    
+                    // 强制设置为内联样式
+                    if (bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent') {
+                        element.style.backgroundColor = bgColor + ' !important';
+                    }
+                    if (textColor) {
+                        element.style.color = textColor + ' !important';
+                    }
+                }
+            }
+            
+            // 处理文本颜色和其他关键样式
+            if (!element.tagName.match(/^H[1-6]$/)) {
+                element.style.color = 'inherit !important';
+            }
+            element.style.fontFamily = 'inherit !important';
+            element.style.fontSize = 'inherit !important';
+            element.style.lineHeight = 'inherit !important';
+            element.style.padding = 'inherit !important';
+            element.style.margin = 'inherit !important';
+            element.style.border = 'inherit !important';
+            element.style.borderRadius = 'inherit !important';
+            
+            // 递归处理所有子元素
+            const children = element.children;
+            for (let i = 0; i < children.length; i++) {
+                processElementStyles(children[i]);
+            }
+        }
+        
+        // 生成包含完整样式的HTML内容
+        function generateStyledHTML(bgColor, textColor, fontFamily) {
+            // 获取预览内容
+            const content = previewContainer.innerHTML;
+            
+            // 创建基础HTML结构
+            let html = `
+                <!DOCTYPE html>
+                <html style="background-color: ${bgColor} !important;">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        /* 全局样式重置 */
+                        * {
+                            margin: 0 !important;
+                            padding: 0 !important;
+                            box-sizing: border-box !important;
+                            background-color: ${bgColor} !important;
+                            color: ${textColor} !important;
+                        }
+                        
+                        /* 强制HTML和Body使用主题背景 */
+                        html, body {
+                            background-color: ${bgColor} !important;
+                            background: ${bgColor} !important;
+                            color: ${textColor} !important;
+                            font-family: ${fontFamily} !important;
+                            min-height: 100% !important;
+                            width: 100% !important;
+                            background-image: none !important;
+                        }
+                        
+                        /* 强制所有元素使用主题样式 */
+                        body, div, p, h1, h2, h3, h4, h5, h6, blockquote, table, tr, td, th, 
+                        ul, ol, li, pre, code, span, strong, em, a, hr {
+                            background-color: ${bgColor} !important;
+                            color: ${textColor} !important;
+                            font-family: ${fontFamily} !important;
+                            background-image: none !important;
+                        }
+                        
+                        /* 标题样式 */
+                        h1, h2, h3, h4, h5, h6 {
+                            background-color: ${bgColor} !important;
+                            background: ${bgColor} !important;
+                            padding: 0.5em 0.75em !important;
+                            margin: 1em 0 !important;
+                            border-radius: 8px !important;
+                            font-weight: 600 !important;
+                        }
+                        
+                        /* 段落样式 */
+                        p {
+                            margin: 1em 0 !important;
+                            line-height: 1.6 !important;
+                            background-color: ${bgColor} !important;
+                            background: ${bgColor} !important;
+                        }
+                        
+                        /* 引用块样式 */
+                        blockquote {
+                            border-left: 4px solid ${textColor} !important;
+                            padding-left: 1rem !important;
+                            margin: 1rem 0 !important;
+                            opacity: 0.8 !important;
+                            font-style: italic !important;
+                        }
+                        
+                        /* 表格样式 */
+                        table {
+                            width: 100% !important;
+                            border-collapse: collapse !important;
+                            margin: 1.5em 0 !important;
+                            border: 1px solid ${textColor} !important;
+                        }
+                        
+                        td, th {
+                            padding: 0.75rem 1rem !important;
+                            text-align: left !important;
+                            border: 1px solid ${textColor} !important;
+                        }
+                        
+                        th {
+                            font-weight: 600 !important;
+                        }
+                        
+                        /* 列表样式 */
+                        ul, ol {
+                            margin-left: 2rem !important;
+                            margin: 1em 0 1em 2rem !important;
+                        }
+                        
+                        li {
+                            margin-bottom: 0.5rem !important;
+                        }
+                        
+                        /* 代码块样式 */
+                        pre, code {
+                            font-family: 'Courier New', monospace !important;
+                        }
+                        
+                        pre {
+                            padding: 1rem !important;
+                            border-radius: 8px !important;
+                            overflow-x: auto !important;
+                            margin: 1rem 0 !important;
+                            background-color: rgba(0, 0, 0, 0.1) !important;
+                        }
+                        
+                        code {
+                            background-color: rgba(0, 0, 0, 0.1) !important;
+                            padding: 0.2em 0.4em !important;
+                            border-radius: 4px !important;
+                        }
+                        
+                        /* 分隔线样式 */
+                        hr {
+                            border: none !important;
+                            border-top: 2px solid ${textColor} !important;
+                            margin: 2em 0 !important;
+                            opacity: 0.3 !important;
+                        }
+                        
+                        /* 强调样式 */
+                        strong {
+                            font-weight: 600 !important;
+                        }
+                        
+                        em {
+                            font-style: italic !important;
+                        }
+                        
+                        /* 链接样式 */
+                        a {
+                            color: ${textColor} !important;
+                            text-decoration: underline !important;
+                            opacity: 0.8 !important;
+                        }
+                        
+                        a:hover {
+                            opacity: 1 !important;
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${content}
+                </body>
+                </html>
+            `;
+            
+            return html;
+        }
+        
+        // 生成简化但Word友好的HTML
+        function generateSimplifiedHTML() {
+            const computedStyles = window.getComputedStyle(previewContainer);
+            
+            // 创建一个干净的克隆
+            const cleanClone = previewContainer.cloneNode(true);
+            
+            // 移除所有可能导致问题的类名
+            const allElements = cleanClone.querySelectorAll('*');
+            allElements.forEach(el => {
+                el.removeAttribute('class');
+            });
+            
+            // 为表格添加内联样式
+            const tables = cleanClone.querySelectorAll('table');
+            tables.forEach(table => {
+                table.style.width = '100%';
+                table.style.borderCollapse = 'collapse';
+                table.style.margin = '1.5em 0';
+            });
+            
+            const tableCells = cleanClone.querySelectorAll('th, td');
+            tableCells.forEach(cell => {
+                cell.style.padding = '0.75rem 1rem';
+                cell.style.textAlign = 'left';
+                cell.style.border = '1px solid #ddd';
+                if (cell.tagName === 'TH') {
+                    cell.style.fontWeight = '600';
+                    cell.style.textAlign = 'left';
+                }
+            });
+            
+            // 为标题添加样式
+            const headings = cleanClone.querySelectorAll('h1, h2, h3, h4, h5, h6');
+            headings.forEach(heading => {
+                heading.style.marginTop = '1.5em';
+                heading.style.marginBottom = '0.5em';
+                heading.style.fontWeight = '600';
+            });
+            
+            // 创建Word友好的HTML
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Markdown Content</title>
+                </head>
+                <body style="
+                    font-family: ${computedStyles.fontFamily};
+                    line-height: ${computedStyles.lineHeight};
+                    color: ${computedStyles.color};
+                    background-color: ${computedStyles.backgroundColor};
+                    margin: 0;
+                    padding: 2rem;
+                ">
+                    ${cleanClone.innerHTML}
+                </body>
+                </html>
+            `;
+            
+            return htmlContent;
+        }
+        
+        // 专门为Word优化的复制方法
+        async function copyForWord(htmlContent) {
+            return new Promise((resolve, reject) => {
+                try {
+                    // 创建临时textarea用于复制
+                    const textArea = document.createElement('textarea');
+                    textArea.value = htmlContent;
+                    textArea.style.position = 'fixed';
+                    textArea.style.left = '-9999px';
+                    textArea.style.width = '800px';
+                    textArea.style.height = '600px';
+                    document.body.appendChild(textArea);
+                    
+                    // 选择并复制
+                    textArea.focus();
+                    textArea.select();
+                    
+                    try {
+                        const successful = document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                        
+                        if (successful) {
+                            resolve();
+                        } else {
+                            reject(new Error('复制命令执行失败'));
+                        }
+                    } catch (e) {
+                        document.body.removeChild(textArea);
+                        reject(e);
+                    }
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+        
+        // 获取所有CSS变量
+        function getCSSVariables() {
+            const variables = {};
+            const styleSheets = document.styleSheets;
+            
+            for (let i = 0; i < styleSheets.length; i++) {
+                try {
+                    const rules = styleSheets[i].cssRules || styleSheets[i].rules;
+                    for (let j = 0; j < rules.length; j++) {
+                        const rule = rules[j];
+                        if (rule.type === 1 && rule.selectorText && (rule.selectorText.includes(':root') || rule.selectorText.includes('.theme-'))) {
+                            const cssText = rule.cssText;
+                            const matches = cssText.match(/--([a-zA-Z-]+):\s*([^;]+);/g);
+                            if (matches) {
+                                matches.forEach(match => {
+                                    const [, name, value] = match.match(/--([a-zA-Z-]+):\s*([^;]+);/);
+                                    variables[name] = value.trim();
+                                });
+                            }
+                        }
+                    }
+                } catch (e) {
+                    // 忽略跨域样式表的错误
+                }
+            }
+            
+            return variables;
+        }
+        
+        // 创建完整的样式化HTML内容
+        function createFullStyledHtml(originalElement, computedStyle, cssVariables) {
+            // 克隆原始元素以保留所有现有样式
+            const clonedElement = originalElement.cloneNode(true);
+            
+            // 为克隆的元素及其所有子元素添加完整的内联样式
+            applyFullInlineStyles(clonedElement, computedStyle, cssVariables);
+            
+            // 获取当前主题名称
+            const currentTheme = themeSelector.value;
+            
+            // 创建完整的HTML文档结构，包含所有CSS变量和样式
+            const fullHtml = `<!DOCTYPE html>
+<html class="${currentTheme}">
+<head>
+    <meta charset="UTF-8">
+    <title>Markdown Content</title>
+    <style>
+        :root {
+            ${Object.entries(cssVariables).map(([key, value]) => `--${key}: ${value};`).join('\n            ')}
+        }
+        
+        body {
+            background-color: ${computedStyle.backgroundColor} !important;
+            color: ${computedStyle.color} !important;
+            font-family: ${computedStyle.fontFamily} !important;
+            font-size: ${computedStyle.fontSize} !important;
+            line-height: ${computedStyle.lineHeight} !important;
+            margin: 0 !important;
+            padding: 2rem !important;
+            box-sizing: border-box !important;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        /* 标题样式 */
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--heading-color, ${computedStyle.color});
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+        }
+        
+        h1 {
+            font-size: 2.25rem;
+            color: var(--h1-color, var(--heading-color, ${computedStyle.color}));
+            background-color: var(--h1-bg, transparent);
+            border-bottom: 2px solid var(--h1-border, #e2e8f0);
+            padding: 0.5em 0.75em;
+            border-radius: 8px;
+            margin-top: 1.5em;
+            margin-bottom: 1em;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            color: var(--h2-color, var(--heading-color, ${computedStyle.color}));
+            background-color: var(--h2-bg, transparent);
+            border-bottom: 1px solid var(--h2-border, #e2e8f0);
+            padding: 0.4em 0.6em;
+            border-radius: 6px;
+            margin-top: 1.5em;
+            margin-bottom: 0.8em;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            color: var(--h3-color, var(--heading-color, ${computedStyle.color}));
+            background-color: var(--h3-bg, transparent);
+            border-bottom: 1px solid var(--h3-border, #e2e8f0);
+            padding: 0.3em 0.5em;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+            border-radius: 4px;
+        }
+        
+        /* 段落样式 */
+        p {
+            margin-bottom: 1.2em;
+            line-height: 1.7;
+        }
+        
+        /* 链接样式 */
+        a {
+            color: var(--link-color, #3182ce);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        
+        a:hover {
+            color: var(--link-hover, #2c5282);
+            text-decoration: underline;
+        }
+        
+        /* 列表样式 */
+        ul, ol {
+            padding-left: 2rem;
+            margin-bottom: 1.2em;
+        }
+        
+        li {
+            margin-bottom: 0.5em;
+        }
+        
+        /* 引用样式 */
+        blockquote {
+            border-left: 4px solid var(--blockquote-border, #cbd5e0);
+            padding: 1rem 1rem 1rem 2rem;
+            color: var(--blockquote-color, #718096);
+            font-style: italic;
+            margin: 1.5em 0;
+            background-color: var(--blockquote-bg, rgba(203, 213, 224, 0.1));
+            border-radius: 0 8px 8px 0;
+        }
+        
+        /* 代码样式 */
+        code {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            background-color: var(--code-bg, #f7fafc);
+            color: var(--code-text, #2d3748);
+            padding: 0.2em 0.4em;
+            border-radius: 6px;
+            font-size: 0.875em;
+        }
+        
+        pre {
+            background-color: var(--pre-bg, #2d3748);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 1.5em 0;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        pre code {
+            background-color: transparent;
+            color: var(--pre-text, #e2e8f0);
+            padding: 0;
+        }
+        
+        /* 图片样式 */
+        img {
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 1.5em 0;
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* 分隔线样式 */
+        hr {
+            border: 0;
+            height: 1px;
+            background-color: var(--hr-color, #e2e8f0);
+            margin: 2em 0;
+        }
+        
+        /* 表格样式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5em 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border: 1px solid var(--table-border, #e2e8f0);
+        }
+        
+        th {
+            background-color: var(--table-header-bg, #f7fafc);
+            color: var(--table-header-text, #2d3748);
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        /* 任务列表样式 */
+        input[type="checkbox"] {
+            margin-right: var(--checkbox-margin, 0.5rem);
+        }
+    </style>
+</head>
+<body>
+    ${tempContainer.innerHTML}
+</body>
+</html>`;
+            
+            return fullHtml;
+        }
+        
+        // 递归为所有元素应用完整的内联样式
+        function applyFullInlineStyles(element, parentComputedStyle, cssVariables) {
+            // 获取元素的计算样式
+            const computedStyle = window.getComputedStyle(element);
+            
+            // 直接应用所有关键样式到元素（使用!important确保优先级）
+            element.style.backgroundColor = computedStyle.backgroundColor + ' !important';
+            element.style.color = computedStyle.color + ' !important';
+            element.style.fontFamily = computedStyle.fontFamily + ' !important';
+            element.style.fontSize = computedStyle.fontSize + ' !important';
+            element.style.fontWeight = computedStyle.fontWeight + ' !important';
+            element.style.fontStyle = computedStyle.fontStyle + ' !important';
+            element.style.textDecoration = computedStyle.textDecoration + ' !important';
+            element.style.textAlign = computedStyle.textAlign + ' !important';
+            element.style.lineHeight = computedStyle.lineHeight + ' !important';
+            element.style.margin = computedStyle.margin + ' !important';
+            element.style.padding = computedStyle.padding + ' !important';
+            element.style.border = computedStyle.border + ' !important';
+            element.style.borderRadius = computedStyle.borderRadius + ' !important';
+            element.style.display = computedStyle.display + ' !important';
+            element.style.position = computedStyle.position + ' !important';
+            element.style.width = computedStyle.width + ' !important';
+            element.style.height = computedStyle.height + ' !important';
+            element.style.maxWidth = '100% !important';
+            element.style.overflow = computedStyle.overflow + ' !important';
+            element.style.boxShadow = computedStyle.boxShadow + ' !important';
+            element.style.opacity = computedStyle.opacity + ' !important';
+            element.style.transform = computedStyle.transform + ' !important';
+            element.style.zIndex = computedStyle.zIndex + ' !important';
+            element.style.transition = 'none !important';
+            element.style.all = 'unset !important'; // 重置所有样式
+            element.style.boxSizing = 'border-box !important';
+            
+            // 特殊处理各种元素类型
+            applySpecialElementStyles(element, computedStyle);
+            
+            // 递归处理子元素
+            Array.from(element.children).forEach(child => {
+                applyFullInlineStyles(child, computedStyle, cssVariables);
+            });
+        }
+        
+        // 为特殊元素应用额外的样式处理
+        function applySpecialElementStyles(element, computedStyle) {
+            const tagName = element.tagName.toLowerCase();
+            
+            switch (tagName) {
+                case 'h1':
+                case 'h2':
+                case 'h3':
+                case 'h4':
+                case 'h5':
+                case 'h6':
+                    // 确保标题样式完整，特别是背景色和边框
+                    element.style.backgroundColor = computedStyle.backgroundColor + ' !important';
+                    element.style.padding = computedStyle.padding + ' !important';
+                    element.style.borderBottom = computedStyle.borderBottom + ' !important';
+                    element.style.borderRadius = computedStyle.borderRadius + ' !important';
+                    element.style.marginBottom = computedStyle.marginBottom + ' !important';
+                    element.style.fontWeight = '600 !important';
+                    element.style.boxShadow = (computedStyle.boxShadow || '0 2px 4px rgba(0, 0, 0, 0.1)') + ' !important';
+                    element.style.color = computedStyle.color + ' !important';
+                    break;
+                    
+                case 'pre':
+                case 'code':
+                    // 确保代码块样式完整
+                    element.style.backgroundColor = computedStyle.backgroundColor;
+                    element.style.color = computedStyle.color;
+                    element.style.padding = computedStyle.padding;
+                    element.style.borderRadius = computedStyle.borderRadius;
+                    element.style.fontFamily = computedStyle.fontFamily;
+                    element.style.fontSize = computedStyle.fontSize;
+                    element.style.overflowX = 'auto';
+                    element.style.whiteSpace = 'pre';
+                    break;
+                    
+                case 'table':
+                    element.style.borderCollapse = 'collapse';
+                    element.style.width = '100%';
+                    element.style.borderRadius = '8px';
+                    element.style.overflow = 'hidden';
+                    break;
+                    
+                case 'th':
+                    element.style.backgroundColor = computedStyle.backgroundColor;
+                    element.style.color = computedStyle.color;
+                    element.style.fontWeight = '600';
+                    element.style.border = computedStyle.border;
+                    element.style.padding = computedStyle.padding;
+                    break;
+                    
+                case 'td':
+                    element.style.border = computedStyle.border;
+                    element.style.padding = computedStyle.padding;
+                    element.style.backgroundColor = computedStyle.backgroundColor;
+                    break;
+                    
+                case 'blockquote':
+                    element.style.borderLeft = '4px solid ' + (computedStyle.borderLeftColor || '#cbd5e0');
+                    element.style.padding = computedStyle.padding;
+                    element.style.color = computedStyle.color;
+                    element.style.fontStyle = 'italic';
+                    element.style.backgroundColor = computedStyle.backgroundColor;
+                    element.style.borderRadius = '0 8px 8px 0';
+                    break;
+                    
+                case 'img':
+                    element.style.maxWidth = '100%';
+                    element.style.height = 'auto';
+                    element.style.borderRadius = '12px';
+                    element.style.boxShadow = '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)';
+                    element.style.margin = '1.5em 0';
+                    break;
+                    
+                case 'a':
+                    element.style.color = computedStyle.color;
+                    element.style.textDecoration = 'none';
+                    element.style.transition = 'color 0.2s ease';
+                    break;
+                    
+                case 'ul':
+                case 'ol':
+                    element.style.paddingLeft = '2rem';
+                    element.style.marginBottom = '1.2em';
+                    break;
+                    
+                case 'li':
+                    element.style.marginBottom = '0.5em';
+                    break;
+                    
+                case 'hr':
+                    element.style.border = '0';
+                    element.style.height = '1px';
+                    element.style.backgroundColor = computedStyle.backgroundColor || '#e2e8f0';
+                    element.style.margin = '2em 0';
+                    break;
+            }
+        }
+        
+        // 使用增强的传统方法复制包含完整样式的内容
+        async function copyWithCompleteStyles(htmlContent) {
+            return new Promise((resolve, reject) => {
+                try {
+                    // 创建临时div元素进行复制
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = htmlContent;
+                    tempDiv.style.position = 'fixed';
+                    tempDiv.style.left = '-9999px';
+                    tempDiv.style.top = '-9999px';
+                    tempDiv.style.width = '800px';
+                    tempDiv.style.height = '600px';
+                    tempDiv.style.border = 'none';
+                    tempDiv.style.overflow = 'hidden';
+                    tempDiv.style.backgroundColor = 'transparent';
+                    
+                    // 确保临时div继承主题样式
+                    const currentTheme = themeSelector.value;
+                    tempDiv.className = currentTheme;
+                    
+                    document.body.appendChild(tempDiv);
+                    
+                    // 等待内容完全渲染
+                    setTimeout(async () => {
+                        try {
+                            // 选择整个div内容
+                            const range = document.createRange();
+                            range.selectNodeContents(tempDiv);
+                            const selection = window.getSelection();
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                            
+                            // 执行复制命令
+                            let successful = false;
+                            
+                            // 尝试多次复制以提高成功率
+                            for (let i = 0; i < 5; i++) {
+                                try {
+                                    successful = document.execCommand('copy', false, null);
+                                    if (successful) break;
+                                } catch (e) {
+                                    console.log('复制尝试失败:', e);
+                                }
+                                await new Promise(resolve => setTimeout(resolve, 100));
+                            }
+                            
+                            // 清理
+                            document.body.removeChild(tempDiv);
+                            window.getSelection().removeAllRanges();
+                            
+                            if (successful) {
+                                resolve();
+                            } else {
+                                // 最后尝试直接复制HTML文本
+                                try {
+                                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                                        await navigator.clipboard.writeText(tempDiv.innerText);
+                                        console.log('已回退到文本复制');
+                                        resolve();
+                                    } else {
+                                        reject(new Error('所有复制方法都失败了'));
+                                    }
+                                } catch (finalError) {
+                                    reject(new Error('最终复制失败'));
+                                }
+                            }
+                        } catch (error) {
+                            document.body.removeChild(tempDiv);
+                            window.getSelection().removeAllRanges();
+                            reject(error);
+                        }
+                    }, 300);
+                    
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+        
+        function showCopySuccess(message = '复制成功！') {
+            const originalContent = copyRichTextBtn.innerHTML;
+            
+            // 显示成功状态
+            copyRichTextBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> ' + message;
+            copyRichTextBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            copyRichTextBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            
+            // 重新渲染图标
+            lucide.createIcons();
+            
+            // 2秒后恢复原状态
+            setTimeout(() => {
+                copyRichTextBtn.innerHTML = originalContent;
+                copyRichTextBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                copyRichTextBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                lucide.createIcons();
+            }, 2000);
+        }
+        
+        function showCopyError(message = '复制失败') {
+            const originalContent = copyRichTextBtn.innerHTML;
+            
+            // 显示错误状态
+            copyRichTextBtn.innerHTML = '<i data-lucide="x-circle" class="w-4 h-4 mr-1"></i> ' + message;
+            copyRichTextBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            copyRichTextBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+            
+            // 重新渲染图标
+            lucide.createIcons();
+            
+            // 2秒后恢复原状态
+            setTimeout(() => {
+                copyRichTextBtn.innerHTML = originalContent;
+                copyRichTextBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                copyRichTextBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        // 导出功能
+        // 导出为Markdown
+        exportMdBtn.addEventListener('click', () => {
+            const markdown = markdownInput.value;
+            downloadFile(markdown, 'document.md', 'text/markdown');
+        });
+
+        // 导出为HTML
+        exportHtmlBtn.addEventListener('click', () => {
+            const html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown文档</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            line-height: 1.8; 
+            padding: 3rem; 
+            max-width: 900px; 
+            margin: 0 auto;
+            background-color: #ffffff;
+            color: #333333;
+        }
+        pre { 
+            background-color: #f6f8fa; 
+            padding: 1.5rem; 
+            border-radius: 8px; 
+            overflow-x: auto;
+            margin: 1.5em 0;
+        }
+        code { 
+            background-color: #f6f8fa; 
+            padding: 0.2em 0.4em; 
+            border-radius: 4px; 
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.875em;
+        }
+        blockquote { 
+            border-left: 4px solid #dfe2e5; 
+            padding: 1rem 1rem 1rem 2rem; 
+            color: #6a737d; 
+            margin: 1.5em 0;
+            background-color: rgba(223, 226, 229, 0.1);
+            border-radius: 0 8px 8px 0;
+        }
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            border-radius: 12px;
+            margin: 1.5em 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        table { 
+            border-collapse: collapse; 
+            width: 100%; 
+            margin: 1.5em 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        th, td { 
+            border: 1px solid #dfe2e5; 
+            padding: 0.75rem 1rem; 
+            text-align: left;
+        }
+        th { 
+            background-color: #f6f8fa; 
+            font-weight: 600;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        p {
+            margin-bottom: 1.2em;
+        }
+        /* 移除默认列表样式，使用自定义样式 */
+        a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        hr {
+            border: 0;
+            height: 1px;
+            background-color: #eaecef;
+            margin: 2em 0;
+        }
+    </style>
+</head>
+<body>
+${previewContainer.innerHTML}
+</body>
+</html>`;
+            downloadFile(html, 'document.html', 'text/html');
+        });
+
+        // 导出为PDF
+        exportPdfBtn.addEventListener('click', async () => {
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // 创建预览容器的克隆用于渲染
+                const previewClone = previewContainer.cloneNode(true);
+                previewClone.style.width = '794px'; // A4宽度（像素）
+                previewClone.style.padding = '60px'; // 增加内边距，避免太紧凑
+                
+                // 获取当前主题的背景色
+                const computedStyle = window.getComputedStyle(previewContainer);
+                const backgroundColor = computedStyle.backgroundColor || 'white';
+                previewClone.style.backgroundColor = backgroundColor;
+                previewClone.style.lineHeight = '2.0'; // 进一步增加行高
+                previewClone.style.boxSizing = 'border-box';
+                
+                // 手动应用标题样式，确保背景色和下划线正确显示
+                const headings = previewClone.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                headings.forEach((heading) => {
+                    const level = parseInt(heading.tagName.substring(1));
+                    heading.style.backgroundColor = level === 1 ? '#eff6ff' : (level === 2 ? '#eef2ff' : '#f9fafb');
+                    heading.style.padding = level <= 2 ? '12px 16px' : '4px 8px';
+                    heading.style.borderBottomWidth = level <= 2 ? '2px' : '0';
+                    heading.style.borderBottomColor = '#93c5fd';
+                    heading.style.borderBottomStyle = 'solid';
+                    heading.style.marginBottom = '16px';
+                    heading.style.paddingBottom = '12px';
+                    heading.style.borderRadius = '8px';
+                });
+                
+                previewClone.style.position = 'absolute';
+                previewClone.style.left = '-9999px';
+                previewClone.style.top = '0';
+                previewClone.style.height = 'auto';
+                previewClone.style.overflow = 'visible';
+                document.body.appendChild(previewClone);
+                
+                // 等待样式应用
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                const canvas = await html2canvas(previewClone, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: backgroundColor,
+                    logging: false,
+                    scrollY: 0,
+                    scrollX: 0,
+                    windowWidth: previewClone.offsetWidth,
+                    windowHeight: previewClone.offsetHeight,
+                    onclone: (clonedDoc) => {
+                        const clonedPreview = clonedDoc.querySelector('#preview-container');
+                        if (clonedPreview) {
+                            clonedPreview.style.lineHeight = '2.0';
+                            clonedPreview.style.boxSizing = 'border-box';
+                            
+                            // 在克隆文档中再次应用标题样式
+                            const clonedHeadings = clonedPreview.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                            clonedHeadings.forEach((heading) => {
+                                const level = parseInt(heading.tagName.substring(1));
+                                heading.style.backgroundColor = level === 1 ? '#eff6ff' : (level === 2 ? '#eef2ff' : '#f9fafb');
+                                heading.style.padding = level <= 2 ? '12px 16px' : '4px 8px';
+                                heading.style.borderBottomWidth = level <= 2 ? '2px' : '0';
+                                heading.style.borderBottomColor = '#93c5fd';
+                                heading.style.borderBottomStyle = 'solid';
+                                heading.style.marginBottom = '16px';
+                                heading.style.paddingBottom = '16px';
+                                heading.style.borderRadius = '8px';
+                            });
+                        }
+                    }
+                });
+                
+                document.body.removeChild(previewClone);
+                
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210; // A4宽度（毫米）
+                const pageHeight = 297; // A4高度（毫米）
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save('document.pdf');
+            } catch (error) {
+                console.error('PDF导出失败:', error);
+                alert('PDF导出失败，请重试。');
+            }
+        });
+
+        // 导出为JPG（支持长图和主题样式）
+        exportJpgBtn.addEventListener('click', async () => {
+            try {
+                // 检查文档长度，但仅作提示，不限制导出
+                const textLength = markdownInput.value.length;
+                if (textLength > 15000) {
+                    const confirmExport = confirm('文档较长（超过15000字符），导出图片可能需要较长时间且文件较大。是否继续导出JPG？');
+                    if (!confirmExport) {
+                        return;
+                    }
+                }
+                
+                // 获取当前主题的背景色
+                const computedStyle = window.getComputedStyle(previewContainer);
+                const backgroundColor = computedStyle.backgroundColor || '#ffffff';
+                
+                // 创建一个新的容器来保存完整的预览内容
+                const exportContainer = document.createElement('div');
+                exportContainer.id = 'export-container-clone';
+                exportContainer.style.width = '800px';
+                exportContainer.style.padding = '60px';
+                exportContainer.style.backgroundColor = backgroundColor;
+                exportContainer.style.color = computedStyle.color;
+                exportContainer.style.fontFamily = computedStyle.fontFamily;
+                exportContainer.style.lineHeight = '2.0';
+                exportContainer.style.letterSpacing = '0.02em';
+                exportContainer.style.position = 'absolute';
+                exportContainer.style.left = '-9999px';
+                exportContainer.style.top = '0';
+                exportContainer.style.height = 'auto';
+                exportContainer.style.overflow = 'visible';
+                exportContainer.style.boxSizing = 'border-box';
+                exportContainer.style.border = 'none';
+                exportContainer.style.outline = 'none';
+                
+                // 复制所有样式类
+                exportContainer.className = previewContainer.className;
+                
+                // 复制内容
+                exportContainer.innerHTML = previewContainer.innerHTML;
+                
+                // 应用当前主题的实际样式到导出容器
+                const headings = exportContainer.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                headings.forEach((heading) => {
+                    // 获取原始预览容器中对应标题的计算样式
+                    const originalHeading = previewContainer.querySelector(heading.tagName);
+                    if (originalHeading) {
+                        const originalStyle = window.getComputedStyle(originalHeading);
+                        
+                        // 应用相同的样式到导出容器的标题
+                        heading.style.backgroundColor = originalStyle.backgroundColor;
+                        heading.style.color = originalStyle.color;
+                        heading.style.padding = originalStyle.padding;
+                        heading.style.margin = originalStyle.margin;
+                        heading.style.border = originalStyle.border;
+                        heading.style.borderRadius = originalStyle.borderRadius;
+                        heading.style.fontSize = originalStyle.fontSize;
+                        heading.style.fontWeight = originalStyle.fontWeight;
+                        heading.style.lineHeight = originalStyle.lineHeight;
+                    }
+                });
+                
+                // 应用链接样式 - 从原始预览获取
+                const links = exportContainer.querySelectorAll('a');
+                links.forEach(link => {
+                    const originalLink = previewContainer.querySelector('a');
+                    if (originalLink) {
+                        const originalLinkStyle = window.getComputedStyle(originalLink);
+                        link.style.color = originalLinkStyle.color;
+                        link.style.textDecoration = originalLinkStyle.textDecoration;
+                        link.style.fontWeight = originalLinkStyle.fontWeight;
+                        link.style.opacity = '1';
+                    } else {
+                        // 如果没有原始链接，使用主题文字颜色
+                        link.style.color = computedStyle.color;
+                        link.style.textDecoration = 'underline';
+                    }
+                });
+                
+                // 应用代码样式 - 从原始预览获取
+                const codeElements = exportContainer.querySelectorAll('code');
+                codeElements.forEach(code => {
+                    const originalCode = previewContainer.querySelector(code.closest('pre') ? 'pre code' : 'code:not(pre code)');
+                    if (originalCode) {
+                        const originalCodeStyle = window.getComputedStyle(originalCode);
+                        code.style.fontFamily = originalCodeStyle.fontFamily;
+                        code.style.backgroundColor = originalCodeStyle.backgroundColor;
+                        code.style.color = originalCodeStyle.color;
+                        code.style.padding = originalCodeStyle.padding;
+                        code.style.borderRadius = originalCodeStyle.borderRadius;
+                        code.style.fontSize = originalCodeStyle.fontSize;
+                        code.style.border = originalCodeStyle.border;
+                        code.style.margin = originalCodeStyle.margin;
+                        code.style.opacity = '1';
+                    } else {
+                        // 默认样式
+                        code.style.fontFamily = "'Courier New', monospace";
+                        code.style.backgroundColor = 'rgba(0, 0, 0, 0.1)';
+                        code.style.color = computedStyle.color;
+                    }
+                });
+                
+                // 添加到文档中
+                document.body.appendChild(exportContainer);
+                
+                // 等待样式应用
+                await new Promise(resolve => setTimeout(resolve, 1200)); // 进一步延长等待时间，确保所有样式完全应用
+                
+                // 计算完整高度
+                const fullHeight = exportContainer.scrollHeight;
+                
+                // 使用html2canvas捕获整个内容
+                const canvas = await html2canvas(exportContainer, {
+                    scale: textLength > 5000 ? 1 : 1.5,
+                    useCORS: true,
+                    backgroundColor: backgroundColor, // 直接使用背景色
+                    logging: false,
+                    scrollY: 0,
+                    scrollX: 0,
+                    windowWidth: exportContainer.offsetWidth,
+                    windowHeight: fullHeight,
+                    height: fullHeight,
+                    width: exportContainer.offsetWidth,
+                    onclone: (clonedDoc) => {
+                        // 确保克隆的文档中应用了所有样式
+                        const clonedContainer = clonedDoc.getElementById('export-container-clone');
+                        if (clonedContainer) {
+                            clonedContainer.style.backgroundColor = backgroundColor;
+                            clonedContainer.style.color = computedStyle.color;
+                            clonedContainer.style.lineHeight = '2.2';
+                            clonedContainer.style.boxSizing = 'border-box';
+                            
+                            // 直接从预览容器复制标题样式到克隆文档
+                            const originalHeadings = previewContainer.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                            const clonedHeadings = clonedContainer.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                            
+                            clonedHeadings.forEach((heading, index) => {
+                                if (originalHeadings[index]) {
+                                    const originalStyle = window.getComputedStyle(originalHeadings[index]);
+                                    heading.style.backgroundColor = originalStyle.backgroundColor;
+                                    heading.style.padding = originalStyle.padding;
+                                    heading.style.borderBottom = originalStyle.borderBottom;
+                                    heading.style.marginBottom = originalStyle.marginBottom;
+                                    heading.style.paddingBottom = originalStyle.paddingBottom;
+                                    heading.style.borderRadius = originalStyle.borderRadius;
+                                    heading.style.fontWeight = originalStyle.fontWeight;
+                                    heading.style.fontSize = originalStyle.fontSize;
+                                    heading.style.lineHeight = originalStyle.lineHeight;
+                                    heading.style.color = originalStyle.color;
+                                }
+                            });
+                            
+                            // 修复方括号与文字间距问题 - 为所有文本元素添加字间距
+                            const allElements = clonedContainer.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, td, th, blockquote');
+                            allElements.forEach((element) => {
+                                element.style.letterSpacing = '0.04em'; // 增加字间距改善中文显示
+                                element.style.wordSpacing = '0.1em'; // 增加词间距
+                            });
+                            
+                            // 专门处理包含方括号的文本
+                            const textWithBrackets = clonedContainer.querySelectorAll('*');
+                            textWithBrackets.forEach((element) => {
+                                if (element.textContent && (element.textContent.includes('【') || element.textContent.includes('】'))) {
+                                    element.style.letterSpacing = '0.06em'; // 对方括号文本使用更大的字间距
+                                }
+                            });
+                            
+                            // 修复列表对齐问题 - 完全重置列表样式
+                            const lists = clonedContainer.querySelectorAll('ul, ol');
+                            lists.forEach((list) => {
+                                // 重置所有默认样式
+                                list.style.margin = '0 0 1.5rem 0';
+                                list.style.padding = '0';
+                                list.style.listStyle = 'none';
+                                list.style.position = 'relative';
+                            });
+                            
+                            // 直接从预览容器复制列表样式
+                            const originalLists = previewContainer.querySelectorAll('ul, ol');
+                            const clonedLists = clonedContainer.querySelectorAll('ul, ol');
+                            
+                            clonedLists.forEach((list, index) => {
+                                if (originalLists[index]) {
+                                    const originalStyle = window.getComputedStyle(originalLists[index]);
+                                    list.style.margin = originalStyle.margin;
+                                    list.style.padding = originalStyle.padding;
+                                    list.style.listStyle = originalStyle.listStyle;
+                                    list.style.listStyleType = originalStyle.listStyleType;
+                                    list.style.listStylePosition = originalStyle.listStylePosition;
+                                }
+                            });
+                            
+                            // 复制列表项样式
+                            const originalItems = previewContainer.querySelectorAll('li');
+                            const clonedItems = clonedContainer.querySelectorAll('li');
+                            
+                            clonedItems.forEach((item, index) => {
+                                if (originalItems[index]) {
+                                    const originalStyle = window.getComputedStyle(originalItems[index]);
+                                    item.style.margin = originalStyle.margin;
+                                    item.style.padding = originalStyle.padding;
+                                    item.style.textIndent = originalStyle.textIndent;
+                                    item.style.lineHeight = originalStyle.lineHeight;
+                                }
+                            });
+                            
+                            // 为有序列表添加自定义数字标记
+                            const orderedLists = clonedContainer.querySelectorAll('ol');
+                            orderedLists.forEach((list) => {
+                                const items = list.querySelectorAll('li');
+                                items.forEach((item, index) => {
+                                    // 重置样式
+                                    item.style.margin = '0 0 0.875rem 0';
+                                    item.style.padding = '0 0 0 2.5rem';
+                                    item.style.textIndent = '0';
+                                    item.style.lineHeight = '1.6';
+                                    item.style.position = 'relative';
+                                    
+                                    // 创建自定义数字标记
+                                    const number = document.createElement('span');
+                                    number.style.position = 'absolute';
+                                    number.style.left = '0.75rem';
+                                    number.style.top = '0.5em';
+                                    number.style.color = '#3b82f6';
+                                    number.style.fontWeight = '600';
+                                    number.style.fontSize = '0.875em';
+                                    number.style.transform = 'translateY(-50%)';
+                                    number.textContent = (index + 1) + '.';
+                                    
+                                    // 清除可能存在的默认标记
+                                    item.style.listStyle = 'none';
+                                    
+                                    // 添加自定义标记
+                                    if (!item.querySelector('.custom-number')) {
+                                        number.className = 'custom-number';
+                                        item.insertBefore(number, item.firstChild);
+                                    }
+                                });
+                            });
+                        }
+                    }
+                });
+                
+                // 移除临时容器
+                document.body.removeChild(exportContainer);
+                
+                // 如果图片太长，提示用户
+                if (fullHeight > 8000) {
+                    alert('文档较长，导出的图片可能会被压缩。建议使用PDF格式导出以获得最佳效果。');
+                }
+                
+                // 下载图片
+                const link = document.createElement('a');
+                link.download = 'document.jpg';
+                link.href = canvas.toDataURL('image/jpeg', 0.95);
+                link.click();
+            } catch (error) {
+                console.error('JPG导出失败:', error);
+                alert('JPG导出失败，请重试。文档过长时建议使用PDF格式导出。');
+            }
+        });
+
+        // 下载文件的辅助函数
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // 语言支持
+        const translations = {
+            zh: {
+                title: "Markdown实时预览编辑器",
+                fileUpload: "上传文件",
+                clear: "清空",
+                help: "帮助",
+                export: "导出",
+                exportAsMD: "导出为MD",
+                exportAsHTML: "导出为HTML",
+                exportAsPDF: "导出为PDF",
+                exportAsJPG: "导出为JPG",
+                language: "语言",
+                darkMode: "暗黑模式",
+                lightMode: "浅色模式",
+                livePreview: "实时预览",
+                copyRichText: "复制富文本",
+                markdownLivePreview: "Markdown实时预览",
+                subtitle: "实时编写、预览和导出美观的Markdown文档"
+            },
+            en: {
+                title: "Markdown Live Preview Editor",
+                fileUpload: "Upload File",
+                clear: "Clear",
+                help: "Help",
+                export: "Export",
+                exportAsMD: "Export as MD",
+                exportAsHTML: "Export as HTML",
+                exportAsPDF: "Export as PDF",
+                exportAsJPG: "Export as JPG",
+                language: "Language",
+                darkMode: "Dark Mode",
+                lightMode: "Light Mode",
+                livePreview: "Live Preview",
+                copyRichText: "Copy Rich Text",
+                markdownLivePreview: "Markdown Live Preview",
+                subtitle: "Real-time writing, previewing and exporting of beautiful Markdown documents"
+            }
+        };
+
+        let currentLanguage = 'zh';
+
+        // 初始化语言
+        function initLanguage() {
+            const savedLanguage = localStorage.getItem('preferredLanguage');
+            if (savedLanguage && translations[savedLanguage]) {
+                currentLanguage = savedLanguage;
+                updateLanguage(currentLanguage);
+            }
+        }
+
+        // 使用选定的语言更新UI
+        function updateLanguage(lang) {
+            const t = translations[lang];
+            document.title = t.title;
+            document.getElementById('current-language').textContent = lang === 'zh' ? '中文' : 'English';
+            
+            // 更新工具栏提示
+            document.querySelector('[data-command="heading1"]').title = lang === 'zh' ? '标题 1' : 'Heading 1';
+            document.querySelector('[data-command="heading2"]').title = lang === 'zh' ? '标题 2' : 'Heading 2';
+            document.querySelector('[data-command="heading3"]').title = lang === 'zh' ? '标题 3' : 'Heading 3';
+            document.querySelector('[data-command="bold"]').title = lang === 'zh' ? '加粗' : 'Bold';
+            document.querySelector('[data-command="italic"]').title = lang === 'zh' ? '斜体' : 'Italic';
+            document.querySelector('[data-command="strikethrough"]').title = lang === 'zh' ? '删除线' : 'Strikethrough';
+            document.querySelector('[data-command="underline"]').title = lang === 'zh' ? '下划线' : 'Underline';
+            document.querySelector('[data-command="quote"]').title = lang === 'zh' ? '引用' : 'Quote';
+            document.querySelector('[data-command="ul"]').title = lang === 'zh' ? '无序列表' : 'Unordered List';
+            document.querySelector('[data-command="ol"]').title = lang === 'zh' ? '有序列表' : 'Ordered List';
+            document.querySelector('[data-command="code"]').title = lang === 'zh' ? '代码' : 'Code';
+            document.querySelector('[data-command="link"]').title = lang === 'zh' ? '链接' : 'Link';
+            document.querySelector('[data-command="codeblock"]').title = lang === 'zh' ? '代码块' : 'Code Block';
+            document.querySelector('[data-command="image"]').title = lang === 'zh' ? '图片' : 'Image';
+            document.querySelector('[data-command="hr"]').title = lang === 'zh' ? '分隔线' : 'Horizontal Rule';
+            document.querySelector('[data-command="table"]').title = lang === 'zh' ? '表格' : 'Table';
+            document.querySelector('[data-command="task"]').title = lang === 'zh' ? '任务列表' : 'Task List';
+            document.getElementById('help-btn').title = lang === 'zh' ? 'Markdown帮助' : 'Markdown Help';
+            
+            // 更新其他UI元素
+            document.getElementById('help-btn').querySelector('span').textContent = t.help;
+            copyRichTextBtn.title = t.copyRichText;
+            copyRichTextBtn.querySelector('span').textContent = t.copyRichText;
+            
+            // 更新主标题和实时预览文本
+            document.getElementById('main-title').textContent = t.markdownLivePreview;
+            document.getElementById('live-preview-text').textContent = t.livePreview;
+            
+            // 更新副标题
+            const subtitle = document.querySelector('header p');
+            if (subtitle) {
+                subtitle.textContent = t.subtitle;
+            }
+            
+            // 更新文件上传按钮
+            document.querySelector('label[for="file-input"] span').textContent = t.fileUpload;
+            document.getElementById('clear-btn').querySelector('span').textContent = t.clear;
+            
+            // 更新导出下拉菜单
+            document.querySelector('#export-md span').textContent = t.exportAsMD;
+            document.querySelector('#export-html span').textContent = t.exportAsHTML;
+            document.querySelector('#export-pdf span').textContent = t.exportAsPDF;
+            document.querySelector('#export-jpg span').textContent = t.exportAsJPG;
+            // 更新导出主按钮（help旁边的导出按钮）
+            const exportMainButton = document.querySelector('#help-btn + .relative.group button span');
+            if (exportMainButton) {
+                exportMainButton.textContent = t.export;
+            }
+            
+
+        }
+
+        // 语言切换器事件监听器
+        document.querySelectorAll('.language-option').forEach(option => {
+            option.addEventListener('click', () => {
+                const lang = option.dataset.language;
+                currentLanguage = lang;
+                localStorage.setItem('preferredLanguage', lang);
+                updateLanguage(lang);
+                
+                // 确保语言切换按钮文本正确
+                const langButton = document.querySelector('#current-language');
+                if (langButton) {
+                    langButton.textContent = lang === 'zh' ? '中文' : 'English';
+                }
+            });
+        });
+
+// 暗黑模式切换功能已移除
+
+// 暗黑模式初始化功能已移除
+
+        // 页面卸载前确认
+        window.addEventListener('beforeunload', (e) => {
+            const markdown = markdownInput.value.trim();
+            if (markdown) {
+                const message = currentLanguage === 'zh' ? '您确定要离开吗？未保存的内容将会丢失。' : 'Are you sure you want to leave? Unsaved content will be lost.';
+                e.returnValue = message;
+                return message;
+            }
+        });
+
+        // 字数统计功能
+        function updateWordCount() {
+            const text = markdownInput.value;
+            const charCount = text.length;
+            
+            const wordCountElement = document.getElementById('word-count');
+            if (wordCountElement) {
+                wordCountElement.textContent = `${charCount} 字符`;
+            }
+        }
+
+        // 初始化所有内容
+        initLanguage();
+        updatePreview();
+        updateWordCount();
+
+    </script>
+</body>
+</html>
